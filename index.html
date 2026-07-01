@@ -1,561 +1,676 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- PWA manifest + icons -->
-<link rel="manifest" href="./manifest.json">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body Auditor V9 Complete</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#326f52">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Body Auditor">
-<meta name="theme-color" content="#185fa5">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Body Auditor — DOM 12-Week Transformation</title>
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --surface-0: #f1f0e8; --surface-1: #f7f6f2; --surface-2: #ffffff;
-    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
-    --border: rgba(11,11,11,0.10); --border-strong: rgba(11,11,11,0.18); --border-accent: #185fa5;
-    --bg-accent: #e6f1fb; --text-accent: #185fa5;
-    --bg-danger: #fcebeb; --text-danger: #a32d2d; --border-danger: #f09595;
-    --bg-success: #eaf3de; --text-success: #3b6d11; --border-success: #97c459;
-    --bg-warning: #faeeda; --text-warning: #854f0b; --border-warning: #ef9f27;
-    --radius: 8px; --fill-accent: #2a78d6; --on-accent: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface-0: #1a1a19; --surface-1: #242422; --surface-2: #2e2e2b;
-      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
-      --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.18);
-      --bg-accent: #042c53; --text-accent: #85b7eb; --border-accent: #185fa5;
-      --bg-danger: #501313; --text-danger: #f09595; --border-danger: #a32d2d;
-      --bg-success: #173404; --text-success: #97c459; --border-success: #3b6d11;
-      --bg-warning: #412402; --text-warning: #ef9f27; --border-warning: #854f0b;
-    }
-  }
-  body { font-family: var(--font-sans); background: var(--surface-0); color: var(--text-primary); padding: 1.5rem; max-width: 860px; margin: 0 auto; }
-  h1 { font-size: 18px; font-weight: 500; margin-bottom: .25rem; }
-  .subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 1.25rem; }
-  .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
-  input, button { font-family: var(--font-sans); font-size: 13px; }
-  input[type=text], input[type=number] { background: var(--surface-2); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 7px 10px; color: var(--text-primary); outline: none; }
-  input[type=text]:focus, input[type=number]:focus { border-color: var(--border-accent); }
-  input[type=range] { accent-color: var(--fill-accent); }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:1.25rem; }
-  .tab { padding:6px 14px; border:0.5px solid var(--border-strong); border-radius:var(--radius); font-size:12px; cursor:pointer; background:transparent; color:var(--text-secondary); }
-  .tab.on { background:var(--bg-accent); border-color:var(--border-accent); color:var(--text-accent); font-weight:500; }
-  .pane { display:none; }
-  .pane.on { display:block; }
-  .krow { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:1.25rem; }
-  .kpi { background:var(--surface-1); border-radius:var(--radius); padding:12px; }
-  .kl { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
-  .kv { font-size:20px; font-weight:500; color:var(--text-primary); }
-  .ks { font-size:11px; color:var(--text-secondary); margin-top:2px; }
-  .kv.acc { color:var(--text-accent); }
-  .kv.ok { color:var(--text-success); }
-  .kv.warn { color:var(--text-warning); }
-  .kv.bad { color:var(--text-danger); }
-  .card { background:var(--surface-2); border:0.5px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem; margin-bottom:.9rem; }
-  .sec { font-size:10px; font-weight:500; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
-  .dt { width:100%; border-collapse:collapse; font-size:12px; }
-  .dt th { text-align:left; padding:7px 8px; font-size:10px; font-weight:500; color:var(--text-muted); text-transform:uppercase; border-bottom:0.5px solid var(--border); }
-  .dt td { padding:8px 8px; border-bottom:0.5px solid var(--border); color:var(--text-primary); }
-  .dt tr:last-child td { border-bottom:none; }
-  .dt tr:hover td { background:var(--surface-1); }
-  .abox { background:var(--bg-danger); border:0.5px solid var(--border-danger); border-radius:var(--radius); padding:10px 12px; margin-bottom:.9rem; }
-  .at { font-size:10px; font-weight:500; color:var(--text-danger); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
-  .ab { font-size:12px; color:var(--text-danger); }
-  .ibox { background:var(--bg-accent); border:0.5px solid var(--border-accent); border-radius:var(--radius); padding:10px 12px; margin-bottom:.9rem; }
-  .it { font-size:10px; font-weight:500; color:var(--text-accent); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
-  .ib { font-size:12px; color:var(--text-accent); }
-  .sbox { background:var(--bg-success); border:0.5px solid var(--border-success); border-radius:var(--radius); padding:10px 12px; margin-bottom:.9rem; }
-  .st2 { font-size:10px; font-weight:500; color:var(--text-success); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
-  .sb { font-size:12px; color:var(--text-success); }
-  .wbox { background:var(--bg-warning); border:0.5px solid var(--border-warning); border-radius:var(--radius); padding:10px 12px; margin-bottom:.9rem; }
-  .wt { font-size:10px; font-weight:500; color:var(--text-warning); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
-  .wb { font-size:12px; color:var(--text-warning); }
-  .hr { border:none; border-top:0.5px solid var(--border); margin:1rem 0; }
-  .mbar { height:6px; border-radius:3px; margin-top:3px; }
-  .bp { background:#2a78d6; } .bc { background:#1baf7a; } .bf { background:#eda100; }
-  .pill { display:inline-block; background:var(--surface-1); border:0.5px solid var(--border); border-radius:20px; padding:3px 10px; font-size:11px; color:var(--text-secondary); margin:2px; }
-  .sbtn { padding:7px 14px; font-size:12px; border:0.5px solid var(--border-strong); border-radius:var(--radius); background:transparent; color:var(--text-secondary); cursor:pointer; margin-top:.75rem; }
-  .sbtn:hover { background:var(--surface-1); }
-  .phase-badge { font-size:10px; font-weight:500; padding:2px 8px; border-radius:3px; }
-  .p1 { background:var(--bg-warning); color:var(--text-warning); }
-  .p2 { background:var(--bg-accent); color:var(--text-accent); }
-  .p3 { background:var(--bg-success); color:var(--text-success); }
-  .search-wrap { display:flex; gap:8px; margin-bottom:.75rem; }
-  .search-wrap input { flex:1; }
-  .food-results { max-height:240px; overflow-y:auto; border:0.5px solid var(--border); border-radius:var(--radius); }
-  .food-item { padding:8px 12px; border-bottom:0.5px solid var(--border); cursor:pointer; font-size:12px; }
-  .food-item:last-child { border-bottom:none; }
-  .food-item:hover { background:var(--surface-1); }
-  .food-name { color:var(--text-primary); font-weight:500; }
-  .food-meta { color:var(--text-muted); font-size:11px; margin-top:1px; }
-  .food-macros { display:flex; gap:10px; margin-top:3px; font-size:11px; }
-  .log-entry { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-bottom:0.5px solid var(--border); font-size:12px; }
-  .log-entry:last-child { border-bottom:none; }
-  .log-name { color:var(--text-primary); }
-  .log-macros { color:var(--text-secondary); font-size:11px; }
-  .log-del { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:14px; padding:0 4px; }
-  .log-del:hover { color:var(--text-danger); }
-  .qty-wrap { display:flex; align-items:center; gap:8px; margin-bottom:.75rem; }
-  .qty-wrap label { font-size:12px; color:var(--text-secondary); }
-  .macro-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:.9rem; }
-  .ms { background:var(--surface-1); border-radius:var(--radius); padding:8px; text-align:center; }
-  .ms-val { font-size:16px; font-weight:500; color:var(--text-primary); }
-  .ms-lbl { font-size:10px; color:var(--text-muted); text-transform:uppercase; }
-  .prog-wrap { margin-bottom:6px; }
-  .prog-label { display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); margin-bottom:3px; }
-  .prog-track { height:6px; background:var(--surface-0); border-radius:3px; overflow:hidden; }
-  .prog-fill { height:100%; border-radius:3px; transition:width .3s; }
-  .chat-msgs { max-height:340px; overflow-y:auto; padding:4px 0; margin-bottom:.75rem; }
-  .msg { margin-bottom:.75rem; }
-  .msg-who { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
-  .msg-who.user { color:var(--text-accent); }
-  .msg-who.ai { color:var(--text-success); }
-  .msg-body { font-size:13px; color:var(--text-primary); line-height:1.6; background:var(--surface-1); border-radius:var(--radius); padding:10px 12px; white-space:pre-wrap; }
-  .chat-input-row { display:flex; gap:8px; }
-  .chat-input-row input { flex:1; }
-  .chat-input-row button { padding:7px 14px; font-size:12px; border:0.5px solid var(--border-accent); border-radius:var(--radius); background:var(--bg-accent); color:var(--text-accent); cursor:pointer; font-weight:500; }
-  .chat-input-row button:hover { background:var(--fill-accent); color:var(--on-accent); }
-  .weather-row { display:flex; align-items:center; gap:12px; padding:10px 0; }
-  .weather-icon { font-size:24px; }
-  .weather-temp { font-size:20px; font-weight:500; color:var(--text-primary); }
-  .weather-sub { font-size:12px; color:var(--text-secondary); }
-  .weather-advice { font-size:12px; color:var(--text-accent); margin-top:4px; font-style:italic; }
-  .quick-btns { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:.75rem; }
-  .quick-btn { padding:5px 12px; font-size:11px; border:0.5px solid var(--border); border-radius:20px; background:transparent; color:var(--text-secondary); cursor:pointer; }
-  .quick-btn:hover { background:var(--surface-1); border-color:var(--border-accent); color:var(--text-accent); }
-  .spin { display:inline-block; animation:spin .8s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .wk-slider-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-  .wk-sl-label { font-size:12px; color:var(--text-secondary); min-width:55px; }
-  .wk-sl-val { font-size:13px; font-weight:500; color:var(--text-primary); min-width:65px; text-align:right; }
-  .milestone-row { display:grid; grid-template-columns:70px 1fr; gap:10px; margin-bottom:12px; }
-  .ms-week { font-size:10px; font-weight:500; color:var(--text-muted); text-transform:uppercase; padding-top:3px; }
-  .ms-body { background:var(--surface-1); border-radius:var(--radius); padding:10px; }
-  .ms-title { font-size:12px; font-weight:500; color:var(--text-primary); margin-bottom:5px; }
-  .ms-list { list-style:none; padding:0; margin:0; }
-  .ms-list li { font-size:11px; color:var(--text-secondary); padding:1px 0; display:flex; gap:5px; }
-  .ms-list li::before { content:'—'; color:var(--text-muted); flex-shrink:0; }
-  .train-block { background:var(--surface-1); border-radius:var(--radius); padding:10px; margin-bottom:6px; }
-  .train-day { font-size:11px; font-weight:500; color:var(--text-accent); margin-bottom:3px; }
-  .train-detail { font-size:11px; color:var(--text-secondary); line-height:1.5; }
+:root{
+  --bg:#f5f3ee; --panel:#fff; --soft:#faf8f2; --text:#292724; --muted:#6f6961;
+  --line:#e1dbd0; --green:#326f52; --blue:#315f8f; --purple:#6d4cb0; --amber:#a66f28; --red:#a74343;
+  --shadow:0 10px 28px rgba(43,37,29,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{width:min(1180px,100%);margin:0 auto;padding:18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05}
+h2{font-size:18px;margin-bottom:12px}
+h3{font-size:15px;margin-bottom:8px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px}
+.subtle{font-size:13px;color:var(--muted);line-height:1.45}
+.top-actions{display:grid;grid-template-columns:1fr;gap:8px;min-width:190px}
+
+ul.nav{list-style:none;display:flex;gap:8px;overflow:auto;margin:0 0 14px;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.nav button{white-space:nowrap;background:#fff;color:var(--text);border:1px solid var(--line)}
+.nav button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.tab{display:none}.tab.active{display:block}
+.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpi{min-height:84px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kpi strong{font-size:22px;line-height:1.1}.kpi span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+button{min-height:42px;border:0;border-radius:8px;padding:10px 12px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:filter .2s}
+button:hover{filter:brightness(1.1)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.secondary{background:var(--blue)}button.purple{background:var(--purple)}
+button.warning{background:var(--amber)}button.danger{background:var(--red)}
+button.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.button-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:#edf5ef;color:var(--green);margin:2px}
+.pill.blue{background:#edf3fb;color:var(--blue)}.pill.purple{background:#f1edfb;color:var(--purple)}
+.pill.amber{background:#fff4df;color:var(--amber)}.pill.red{background:#fff0ee;color:var(--red)}
+.notice{border-left:4px solid var(--amber);background:#fff8ed;padding:12px;border-radius:8px;color:#5c4323;font-size:13px;line-height:1.45}
+.success{border-left-color:var(--green);background:#edf7f0;color:#264d39}
+.danger-note{border-left-color:var(--red);background:#fff0ee;color:#673030}
+.phase{border-left:4px solid var(--green);background:var(--soft);border-radius:8px;padding:12px;margin-bottom:10px}
+.phase h3{font-size:14px}.phase strong{display:block;margin:4px 0}
+.progress-track{height:9px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--green);border-radius:999px;width:0;transition:width .3s ease}
+.week-track{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:10px}
+.week-dot{height:8px;border-radius:999px;background:var(--line)}.week-dot.done{background:var(--green)}.week-dot.current{background:var(--amber)}
+.meal-card,.workout-card{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.meal-card h3,.workout-card h3{font-size:15px}
+.meal-meta,.exercise-detail{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}
+.coach{display:flex;flex-direction:column;gap:8px}
+.coach p{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;line-height:1.45}
+canvas{width:100%;height:260px;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--text);color:#fff;padding:12px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:fadeIn .3s ease}
+.toast.error{background:var(--red)}.toast.success{background:var(--green)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.lang-toggle{display:flex;gap:4px;margin-bottom:10px}
+.lang-toggle button{padding:5px 10px;min-height:auto;font-size:12px;background:#fff;color:var(--text);border:1px solid var(--line)}
+.lang-toggle button.active{background:var(--text);color:#fff;border-color:var(--text)}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){main{padding:12px}header{display:block}.top-actions{margin-top:12px}.kpis,.grid,.grid3,.button-row{grid-template-columns:1fr}.week-track{grid-template-columns:repeat(12,1fr)}}
 </style>
 </head>
 <body>
-<h1>Body Auditor</h1>
-<p class="subtitle">DOM · 48 yrs · 96 kg → 80 kg · 12-week transformation · Antananarivo</p>
-
-<div class="krow" id="top-kpis">
-  <div class="kpi"><div class="kl">TDEE</div><div class="kv acc">2,212</div><div class="ks">kcal sedentary baseline</div></div>
-  <div class="kpi"><div class="kl">Phase 1 target</div><div class="kv">1,770</div><div class="ks">kcal/day · −20%</div></div>
-  <div class="kpi"><div class="kl">Today logged</div><div class="kv ok" id="hdr-logged">0</div><div class="ks">kcal so far</div></div>
-  <div class="kpi"><div class="kl">Remaining</div><div class="kv warn" id="hdr-remain">1,770</div><div class="ks">kcal left today</div></div>
-  <div class="kpi"><div class="kl">Protein today</div><div class="kv" id="hdr-prot">0g</div><div class="ks">target 175g</div></div>
-  <div class="kpi"><div class="kl">Antananarivo</div><div class="kv" id="hdr-weather">—°C</div><div class="ks" id="hdr-weather-sub">loading...</div></div>
-</div>
-
-<div class="tabs">
-  <button class="tab on" onclick="go('plan')">Plan</button>
-  <button class="tab" onclick="go('food')">Food log</button>
-  <button class="tab" onclick="go('macros')">Macros</button>
-  <button class="tab" onclick="go('training')">Training</button>
-  <button class="tab" onclick="go('milestones')">Milestones</button>
-  <button class="tab" onclick="go('coach')">AI coach</button>
-  <button class="tab" onclick="go('calc')">Calorie tool</button>
-</div>
-
-<!-- PLAN -->
-<div id="pane-plan" class="pane on">
-  <div class="abox"><div class="at">Reality check</div><div class="ab">82 kg / 10–12% BF in 12 weeks is not physiologically achievable. Corrected target: 82–84 kg at 17–19% BF by Week 12. True 10–12% BF = Week 24. Plan below is fault-proof.</div></div>
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="phase-badge p1">Phase 1 · Wk 1–4</span><span style="font-size:13px;font-weight:500;color:var(--text-primary)">Foundation & metabolic reset</span></div>
-    <table class="dt"><tr><th>Metric</th><th>Target</th><th>Method</th></tr>
-    <tr><td>Calories</td><td>1,770/day</td><td>−20% TDEE deficit</td></tr>
-    <tr><td>Protein</td><td>175 g/day</td><td>1.8g × LBM · never drop below 160g</td></tr>
-    <tr><td>Carbs</td><td>155 g/day</td><td>Prioritise peri-workout window</td></tr>
-    <tr><td>Fat</td><td>49 g/day</td><td>Minimum for testosterone at 48</td></tr>
-    <tr><td>Training</td><td>3×/week</td><td>Full-body compound · knee-safe</td></tr>
-    <tr><td>Expected loss</td><td>1.5–2.5 kg</td><td>Water + early fat flush</td></tr></table>
-  </div>
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="phase-badge p2">Phase 2 · Wk 5–8</span><span style="font-size:13px;font-weight:500;color:var(--text-primary)">Acceleration + carb cycling</span></div>
-    <table class="dt"><tr><th>Metric</th><th>Low day</th><th>High day</th></tr>
-    <tr><td>Calories</td><td>1,550</td><td>1,900</td></tr>
-    <tr><td>Protein</td><td>178g</td><td>178g</td></tr>
-    <tr><td>Carbs</td><td>118g</td><td>192g</td></tr>
-    <tr><td>Training</td><td colspan="2">4×/week · Push/Pull/Legs/Asymmetry</td></tr>
-    <tr><td>Expected loss</td><td colspan="2">2.5–3.5 kg cumulative Wk 5–8</td></tr></table>
-  </div>
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="phase-badge p3">Phase 3 · Wk 9–12</span><span style="font-size:13px;font-weight:500;color:var(--text-primary)">Peak cut · 1×/week refeed</span></div>
-    <table class="dt"><tr><th>Metric</th><th>Cut day</th><th>Refeed (1×/wk)</th></tr>
-    <tr><td>Calories</td><td>1,560</td><td>2,000</td></tr>
-    <tr><td>Protein</td><td>182g</td><td>182g</td></tr>
-    <tr><td>Carbs</td><td>95g</td><td>225g</td></tr>
-    <tr><td>Expected loss</td><td colspan="2">2–3 kg · total from start: 12–14 kg</td></tr></table>
-  </div>
-</div>
-
-<!-- FOOD LOG -->
-<div id="pane-food" class="pane">
-  <div class="sec">Search USDA food database</div>
-  <div class="search-wrap">
-    <input type="text" id="food-q" placeholder="Search food — e.g. chicken breast, rice, egg..." onkeydown="if(event.key==='Enter')searchFood()">
-    <button class="sbtn" style="margin:0" onclick="searchFood()">Search</button>
-  </div>
-  <div class="qty-wrap">
-    <label>Quantity (g):</label>
-    <input type="number" id="food-qty" value="100" min="1" max="2000" style="width:80px">
-  </div>
-  <div id="food-status" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;min-height:16px;"></div>
-  <div id="food-results" class="food-results" style="display:none;margin-bottom:.9rem;"></div>
-  <hr class="hr">
-  <div class="sec">Today's food log</div>
-  <div class="macro-summary">
-    <div class="ms"><div class="ms-val" id="log-kcal">0</div><div class="ms-lbl">kcal</div></div>
-    <div class="ms"><div class="ms-val" id="log-p" style="color:#2a78d6">0g</div><div class="ms-lbl">protein</div></div>
-    <div class="ms"><div class="ms-val" id="log-c" style="color:#1baf7a">0g</div><div class="ms-lbl">carbs</div></div>
-    <div class="ms"><div class="ms-val" id="log-f" style="color:#eda100">0g</div><div class="ms-lbl">fat</div></div>
-  </div>
-  <div class="prog-wrap"><div class="prog-label"><span>Protein</span><span id="pp-lbl">0 / 175g</span></div><div class="prog-track"><div class="prog-fill bp" id="pp-bar" style="width:0%"></div></div></div>
-  <div class="prog-wrap"><div class="prog-label"><span>Carbs</span><span id="cp-lbl">0 / 155g</span></div><div class="prog-track"><div class="prog-fill bc" id="cp-bar" style="width:0%"></div></div></div>
-  <div class="prog-wrap"><div class="prog-label"><span>Fat</span><span id="fp-lbl">0 / 49g</span></div><div class="prog-track"><div class="prog-fill bf" id="fp-bar" style="width:0%"></div></div></div>
-  <div style="margin-top:.75rem;border:0.5px solid var(--border);border-radius:var(--radius);min-height:40px;" id="food-log-list"></div>
-  <div id="log-empty" style="font-size:12px;color:var(--text-muted);padding:12px;text-align:center;">No foods logged yet. Search above to add.</div>
-  <button class="sbtn" onclick="go('coach');setTimeout(()=>askCoach('Analyse my food log today and tell me if I am hitting my targets. Log: '+getFoodLogSummary()),200)">Analyse log with AI coach ↗</button>
-</div>
-
-<!-- MACROS -->
-<div id="pane-macros" class="pane">
-  <div class="sec">Phase macro targets</div>
-  <div style="display:flex;gap:12px;font-size:11px;color:var(--text-secondary);margin-bottom:10px;flex-wrap:wrap;">
-    <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#2a78d6;margin-right:3px;vertical-align:middle;"></span>Protein</span>
-    <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#1baf7a;margin-right:3px;vertical-align:middle;"></span>Carbs</span>
-    <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#eda100;margin-right:3px;vertical-align:middle;"></span>Fat</span>
-  </div>
-  <table class="dt" style="margin-bottom:1rem">
-    <tr><th>Phase</th><th>Kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Fiber</th></tr>
-    <tr><td>P1 (Wk 1–4)</td><td>1,770</td><td>175g<div class="mbar bp" style="width:100%"></div></td><td>155g<div class="mbar bc" style="width:88%"></div></td><td>49g<div class="mbar bf" style="width:28%"></div></td><td>≥28g</td></tr>
-    <tr><td>P2 low (Wk 5–8)</td><td>1,550</td><td>178g<div class="mbar bp" style="width:100%"></div></td><td>118g<div class="mbar bc" style="width:67%"></div></td><td>46g<div class="mbar bf" style="width:26%"></div></td><td>≥28g</td></tr>
-    <tr><td>P2 high (Wk 5–8)</td><td>1,900</td><td>178g<div class="mbar bp" style="width:100%"></div></td><td>192g<div class="mbar bc" style="width:100%"></div></td><td>52g<div class="mbar bf" style="width:30%"></div></td><td>≥28g</td></tr>
-    <tr><td>P3 cut (Wk 9–12)</td><td>1,560</td><td>182g<div class="mbar bp" style="width:100%"></div></td><td>95g<div class="mbar bc" style="width:52%"></div></td><td>44g<div class="mbar bf" style="width:24%"></div></td><td>≥28g</td></tr>
-    <tr><td>P3 refeed</td><td>2,000</td><td>182g<div class="mbar bp" style="width:100%"></div></td><td>225g<div class="mbar bc" style="width:100%"></div></td><td>50g<div class="mbar bf" style="width:28%"></div></td><td>≥28g</td></tr>
-  </table>
-  <div class="ibox"><div class="it">Protein rule at 48</div><div class="ib">Minimum 1.8g/kg LBM. Never below 160g/day regardless of calorie cut. Spread across 4 feeds, 35–45g per meal. Muscle protein synthesis rate declines with age — protein is the override.</div></div>
-  <div class="sec">Key protein sources</div>
-  <table class="dt">
-    <tr><th>Food</th><th>Protein</th><th>Kcal</th><th>Role</th></tr>
-    <tr><td>Chicken breast 200g</td><td>62g</td><td>220</td><td>Primary anchor</td></tr>
-    <tr><td>3 eggs + 3 whites</td><td>36g</td><td>250</td><td>Morning</td></tr>
-    <tr><td>Tuna canned 180g</td><td>46g</td><td>185</td><td>Lunch</td></tr>
-    <tr><td>Greek yoghurt 200g</td><td>20g</td><td>130</td><td>Snack / pre-bed</td></tr>
-    <tr><td>Whey isolate 30g</td><td>27g</td><td>115</td><td>Post-workout</td></tr>
-    <tr><td>Lean beef mince 150g</td><td>36g</td><td>210</td><td>Dinner alt</td></tr>
-  </table>
-  <div class="sec" style="margin-top:.9rem">Supplement stack</div>
-  <div><span class="pill">Creatine mono 5g/day</span><span class="pill">Whey isolate post-WO</span><span class="pill">Vit D3 5,000 IU</span><span class="pill">Mg glycinate 400mg PM</span><span class="pill">Omega-3 3g</span><span class="pill">Zinc 25mg</span></div>
-</div>
-
-<!-- TRAINING -->
-<div id="pane-training" class="pane">
-  <div class="sec">Weekly split — 4 days (Phase 2+)</div>
-  <div class="train-block"><div class="train-day">Monday — Push (chest / shoulders / triceps)</div><div class="train-detail">DB incline press · Lateral raises · Cable fly · Overhead DB press · Tricep pushdown<br><span style="color:var(--text-muted)">3 sets × 10–15 · 90s rest · No barbell overhead · RPE 7</span></div></div>
-  <div class="train-block"><div class="train-day">Tuesday — Boxing cardio (30–40 min)</div><div class="train-detail">Shadowbox warm-up 5 min · Bag 6×3 min rounds · Cool-down stretch<br><span style="color:var(--text-muted)">No skip rope, no jumping — left knee. Upper body power + breath focus.</span></div></div>
-  <div class="train-block"><div class="train-day">Wednesday — Pull (back / biceps)</div><div class="train-detail">Lat pulldown · Seated cable row · DB row · Face pulls · Bicep curl<br><span style="color:var(--text-muted)">3 sets × 10–12 · Scapular retraction focus · Left-side single-arm emphasis</span></div></div>
-  <div class="train-block"><div class="train-day">Thursday — Active recovery</div><div class="train-detail">10,000 steps · Mobility · Foam roll quads/hamstrings/calves<br><span style="color:var(--text-muted)">No loaded work. Band work for left knee if tender.</span></div></div>
-  <div class="train-block"><div class="train-day">Friday — Legs / asymmetry correction</div><div class="train-detail">Goblet squat · Leg press (high wide) · Romanian DL · Seated leg curl · Single-leg press · Hip thrust<br><span style="color:var(--text-muted)">Knee-safe only. No barbell squat, no lunges Phase 1–2. Single-leg work corrects left deficit.</span></div></div>
-  <div class="train-block"><div class="train-day">Saturday — Boxing or bodyweight circuit</div><div class="train-detail">30 min boxing OR push-up / band row / hip hinge / plank circuit<br><span style="color:var(--text-muted)">Add Week 3+ only. Don't overreach Phase 1.</span></div></div>
-  <div class="train-block" style="opacity:.6"><div class="train-day">Sunday — Full rest</div><div class="train-detail">Sleep priority. Meal prep. Recovery = transformation.</div></div>
-  <hr class="hr">
-  <div class="sec">Progressive overload</div>
-  <table class="dt">
-    <tr><th>Weeks</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Intensity</th></tr>
-    <tr><td>1–4</td><td>2–3</td><td>12–15</td><td>90s</td><td>Learn movement · RPE 6–7</td></tr>
-    <tr><td>5–8</td><td>3</td><td>10–12</td><td>75s</td><td>+5–10% load · RPE 7–8</td></tr>
-    <tr><td>9–12</td><td>3–4</td><td>8–12</td><td>60s</td><td>Superset pairs · RPE 8</td></tr>
-  </table>
-  <hr class="hr">
-  <div class="ibox"><div class="it">At 48 — hormonal baseline matters</div><div class="ib">Get bloodwork Week 0: Total T, Free T, Cortisol AM, TSH, HbA1c, CRP, Vit D, lipid panel. Repeat Week 12. Low T (&lt;400 ng/dL) slows fat loss and kills muscle retention — know before you start.</div></div>
-</div>
-
-<!-- MILESTONES -->
-<div id="pane-milestones" class="pane">
-  <div class="sec">Checkpoint targets</div>
-  <div class="milestone-row">
-    <div class="ms-week">Week 4</div>
-    <div class="ms-body"><div class="ms-title">Foundation confirmed · 93.5–94.5 kg target</div>
-    <ul class="ms-list"><li>Scale down 1.5–2.5 kg (water + early fat)</li><li>3 sessions/week completed all 4 weeks — zero skips</li><li>Macro log ≥25/28 days</li><li>Energy stable, no strength collapse</li><li>Left knee: no new pain after leg sessions</li><li>Waist measurement down 1–2 cm minimum</li></ul></div>
-  </div>
-  <div class="milestone-row">
-    <div class="ms-week">Week 8</div>
-    <div class="ms-body"><div class="ms-title">Acceleration phase · 90–91.5 kg target</div>
-    <ul class="ms-list"><li>Total loss 4.5–6 kg from start</li><li>Visible change: face, neck, upper chest</li><li>4-day split established and consistent</li><li>No binge rebounds on carb high days</li><li>Waist down 3–5 cm from Week 0</li><li>All lifts maintained or increased vs Week 4</li><li>Progress photos vs Week 0</li></ul></div>
-  </div>
-  <div class="milestone-row">
-    <div class="ms-week">Week 12</div>
-    <div class="ms-body"><div class="ms-title">Phase 1 complete · 82–84 kg / 17–19% BF</div>
-    <ul class="ms-list"><li>Total loss 12–14 kg from 96 kg</li><li>Waist down 6–9 cm</li><li>Bloodwork repeat: T, cortisol, HbA1c, lipids</li><li>DEXA or Navy method body fat estimate</li><li>Progress photos set 3</li><li>Phase 2 (Wk 13–24) plan assessed and locked</li></ul></div>
-  </div>
-  <div class="milestone-row">
-    <div class="ms-week">Week 24</div>
-    <div class="ms-body"><div class="ms-title">Phase 2 complete · 80 kg / 10–12% BF</div>
-    <ul class="ms-list"><li>True goal achieved — lean and functional</li><li>Abs visible under good lighting</li><li>LBM 71–73 kg</li><li>Maintenance calories ~2,400 kcal/day</li></ul></div>
-  </div>
-  <div class="ibox"><div class="it">Non-scale wins matter equally</div><div class="ib">Scale stall + waist drop = you're losing fat and gaining muscle. Track waist, chest, hips and photos every 4 weeks. 0.5 kg stall with 1 cm waist loss is a win.</div></div>
-</div>
-
-<!-- AI COACH -->
-<div id="pane-coach" class="pane">
-  <div class="sec">AI coach — powered by Claude · ask anything about your transformation</div>
-  <div class="quick-btns">
-    <button class="quick-btn" onclick="askCoach('I feel tired and my strength dropped this week. What should I adjust in my nutrition or training?')">Tired + weak</button>
-    <button class="quick-btn" onclick="askCoach('I have stalled on the scale for 10 days despite staying in my deficit. What do I do?')">Scale plateau</button>
-    <button class="quick-btn" onclick="askCoach('My left knee is sore after leg day. What modifications should I make?')">Knee pain</button>
-    <button class="quick-btn" onclick="askCoach('Give me a high-protein meal plan for today at 1770 kcal and 175g protein.')">Meal plan today</button>
-    <button class="quick-btn" onclick="askCoach('How much muscle can I realistically gain in 12 weeks at age 48 while in a caloric deficit?')">Muscle gain realistic?</button>
-    <button class="quick-btn" onclick="askCoach('Should I do fasted cardio in the morning or post-workout cardio for fat loss at my age?')">Fasted cardio?</button>
-    <button class="quick-btn" onclick="askCoach('What are the signs that my testosterone is too low and affecting my fat loss and muscle retention?')">Low T signs?</button>
-    <button class="quick-btn" onclick="askCoach('Give me a motivational weekly check-in as my elite trainer. I am starting my 12-week transformation today.')">Check-in</button>
-  </div>
-  <div class="chat-msgs" id="chat-msgs"></div>
-  <div class="chat-input-row">
-    <input type="text" id="chat-input" placeholder="Ask your AI coach..." onkeydown="if(event.key==='Enter')sendChat()">
-    <button onclick="sendChat()">Send</button>
-  </div>
-</div>
-
-<!-- CALORIE TOOL -->
-<div id="pane-calc" class="pane">
-  <div class="sec">Dynamic calorie calculator</div>
-  <div class="wk-slider-row">
-    <span class="wk-sl-label">Week</span>
-    <input type="range" min="1" max="12" value="1" step="1" id="wk-sl" style="flex:1" oninput="calcUpdate()">
-    <span class="wk-sl-val" id="wk-out">Week 1</span>
-  </div>
-  <div class="wk-slider-row">
-    <span class="wk-sl-label">Activity</span>
-    <input type="range" min="0" max="2" value="0" step="1" id="act-sl" style="flex:1" oninput="calcUpdate()">
-    <span class="wk-sl-val" id="act-out">Sedentary</span>
-  </div>
-  <div class="krow" style="margin-top:.75rem">
-    <div class="kpi"><div class="kl">Daily kcal</div><div class="kv acc" id="c-kcal">1,770</div><div class="ks" id="c-phase">Phase 1</div></div>
-    <div class="kpi"><div class="kl">Protein</div><div class="kv" id="c-p">175g</div><div class="ks">daily min</div></div>
-    <div class="kpi"><div class="kl">Carbs</div><div class="kv" id="c-c">155g</div><div class="ks">adjust w/ activity</div></div>
-    <div class="kpi"><div class="kl">Fat</div><div class="kv" id="c-f">49g</div><div class="ks">hormone floor</div></div>
-    <div class="kpi"><div class="kl">TDEE</div><div class="kv" id="c-tdee">2,212</div><div class="ks">adjusted</div></div>
-    <div class="kpi"><div class="kl">Weekly deficit</div><div class="kv" id="c-def">3,080</div><div class="ks">kcal total</div></div>
-  </div>
-  <div class="ibox"><div class="it" id="calc-phase-lbl">Phase 1 · Weeks 1–4</div><div class="ib" id="calc-advice">Focus on habit formation. Hit protein first. Every session counts.</div></div>
-  <hr class="hr">
-  <div class="sec">Live weather — Antananarivo</div>
-  <div class="card">
-    <div class="weather-row">
-      <div class="weather-icon" id="wx-icon">—</div>
-      <div style="flex:1">
-        <div class="weather-temp" id="wx-temp">Loading...</div>
-        <div class="weather-sub" id="wx-desc">Fetching live data</div>
-        <div class="weather-advice" id="wx-advice"></div>
+<main>
+  <header>
+    <div>
+      <div class="lang-toggle">
+        <button id="langFr" class="active">FR</button>
+        <button id="langEn">EN</button>
+      </div>
+      <h1 data-i18n="title">Body Auditor V9</h1>
+      <p class="subtle" data-i18n="subtitle">Programme personnel 96 kg -> 82 kg, nutrition, entraînement, asymétrie, genou gauche, puis maintenance, reverse diet et lean bulk.</p>
+    </div>
+    <div class="top-actions">
+      <div>
+        <label for="entryDate" data-i18n="dateLabel">Date suivie</label>
+        <input id="entryDate" type="date">
+      </div>
+      <div>
+        <label for="modeSelect" data-i18n="phaseLabel">Phase active</label>
+        <select id="modeSelect">
+          <option value="fatLoss" data-i18n="modeFatLoss">Fat loss 96 -> 82</option>
+          <option value="reverse" data-i18n="modeReverse">Reverse dieting</option>
+          <option value="maintenance" data-i18n="modeMaintenance">Maintenance</option>
+          <option value="leanBulk" data-i18n="modeLeanBulk">Lean bulk</option>
+        </select>
       </div>
     </div>
-  </div>
-</div>
+  </header>
+
+  <ul class="nav" role="tablist" aria-label="Sections">
+    <li><button class="active" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="true" data-i18n="navDashboard">Dashboard</button></li>
+    <li><button role="tab" id="tab-plan" aria-controls="plan" aria-selected="false" data-i18n="navPlan">Plan 24 semaines</button></li>
+    <li><button role="tab" id="tab-nutrition" aria-controls="nutrition" aria-selected="false" data-i18n="navNutrition">Nutrition</button></li>
+    <li><button role="tab" id="tab-training" aria-controls="training" aria-selected="false" data-i18n="navTraining">Training</button></li>
+    <li><button role="tab" id="tab-afterGoal" aria-controls="afterGoal" aria-selected="false" data-i18n="navAfterGoal">Après objectif</button></li>
+  </ul>
+
+  <section class="card">
+    <div class="kpis">
+      <div class="kpi"><strong id="weightKPI">--</strong><span data-i18n="kpiWeight">Poids actuel</span></div>
+      <div class="kpi"><strong id="goalKPI">82kg</strong><span data-i18n="kpiGoal">Objectif</span></div>
+      <div class="kpi"><strong id="calKPI">0</strong><span id="calTarget">/ cible kcal</span></div>
+      <div class="kpi"><strong id="proteinKPI">0g</strong><span id="proteinTarget">/ protéines</span></div>
+      <div class="kpi"><strong id="waterKPI">0ml</strong><span data-i18n="kpiWater">/ 3000ml eau</span></div>
+      <div class="kpi"><strong id="adherenceKPI">0%</strong><span data-i18n="kpiAdherence">Adhérence</span></div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="tab active" role="tabpanel" aria-labelledby="tab-dashboard">
+    <div class="layout">
+      <div>
+        <section class="card">
+          <h2 data-i18n="dashJournal">Journal du jour</h2>
+          <div class="grid3">
+            <div><label for="weightInput" data-i18n="inWeight">Poids matin (kg)</label><input id="weightInput" type="number" min="35" max="250" step="0.1" placeholder="Ex. 95.6"></div>
+            <div><label for="waterInput" data-i18n="inWater">Ajouter eau (ml)</label><input id="waterInput" type="number" min="50" max="3000" step="50" value="500"></div>
+            <div><label for="sleepInput" data-i18n="inSleep">Sommeil (h)</label><input id="sleepInput" type="number" min="0" max="14" step="0.25" placeholder="Ex. 7.5"></div>
+            <div><label for="energyInput" data-i18n="inEnergy">Énergie 1-5</label><input id="energyInput" type="number" min="1" max="5" step="1" placeholder="1 à 5"></div>
+            <div><label for="stepsInput" data-i18n="inSteps">Pas</label><input id="stepsInput" type="number" min="0" max="60000" step="100" placeholder="Ex. 9000"></div>
+            <div><label for="trainingDone" data-i18n="inTraining">Training fait</label><select id="trainingDone"><option value="" data-i18n="optNone">Non renseigné</option><option value="yes" data-i18n="optYes">Oui</option><option value="no" data-i18n="optNo">Non</option></select></div>
+          </div>
+          <div class="button-row">
+            <button id="saveDayBtn" data-i18n="btnSaveDay">Enregistrer journée</button>
+            <button id="addWaterBtn" class="secondary" data-i18n="btnAddWater">Ajouter eau</button>
+            <button id="resetDayBtn" class="warning" data-i18n="btnResetDay">Réinitialiser jour</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="dashQuickFoods">Aliments rapides Madagascar</h2>
+          <div id="quickFoods" class="grid"></div>
+          <div class="list" id="foodList"></div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="dashAddFood">Ajouter un aliment</h2>
+          <div class="grid">
+            <div><label for="foodName" data-i18n="lblName">Nom</label><input id="foodName" type="text" maxlength="40" placeholder="Ex. Yaourt nature"></div>
+            <div><label for="foodCalories" data-i18n="lblCal">Calories</label><input id="foodCalories" type="number" min="1" max="3000" step="1"></div>
+            <div><label for="foodProtein" data-i18n="lblProtein">Protéines (g)</label><input id="foodProtein" type="number" min="0" max="250" step="1"></div>
+            <div><label for="foodCarbs" data-i18n="lblCarbs">Glucides (g)</label><input id="foodCarbs" type="number" min="0" max="500" step="1"></div>
+            <div><label for="foodFat" data-i18n="lblFat">Lipides (g)</label><input id="foodFat" type="number" min="0" max="250" step="1"></div>
+            <div><label for="foodFiber" data-i18n="lblFiber">Fibres (g)</label><input id="foodFiber" type="number" min="0" max="100" step="1"></div>
+          </div>
+          <div class="button-row">
+            <button id="addCustomFoodBtn" data-i18n="btnAdd">Ajouter</button>
+            <button id="exportBtn" class="secondary" data-i18n="btnExport">Exporter</button>
+            <button id="importBtn" class="ghost" data-i18n="btnImport">Importer</button>
+          </div>
+          <input id="importFile" class="sr-only" type="file" accept="application/json">
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="dashWeightTrend">Tendance poids</h2>
+          <canvas id="weightChart" width="900" height="360" role="img" aria-label="Graphique de tendance du poids">
+            <p>Votre navigateur ne supporte pas les graphiques canvas.</p>
+          </canvas>
+        </section>
+      </div>
+      <aside>
+        <section class="card">
+          <h2 data-i18n="asideGoal">Objectif</h2>
+          <div class="stack">
+            <div class="row"><span data-i18n="statLost">Perdu</span><strong id="lostStat">0kg</strong></div>
+            <div class="row"><span data-i18n="statRemain">Restant</span><strong id="remainStat">14kg</strong></div>
+            <div class="row"><span data-i18n="statWeek">Semaine</span><strong id="weekStat">1 / 24</strong></div>
+            <div class="progress-track"><div id="goalProgress" class="progress-fill"></div></div>
+          </div>
+        </section>
+        <section class="card"><h2 data-i18n="asideProtocol">Protocole du jour</h2><p id="todayProtocol" class="subtle"></p></section>
+        <section class="card" aria-live="polite"><h2 data-i18n="asideCoach">Coach</h2><div class="coach" id="coachBox"></div></section>
+        <section class="card"><h2 data-i18n="asideHistory">Historique récent</h2><div class="list" id="historyList"></div></section>
+        <section class="notice" data-i18n="noticeMedical">Ce tableau aide au suivi personnel. Il ne remplace pas un avis médical, surtout en cas de douleur, fatigue anormale, traitement, blessure ou perte de poids rapide.</section>
+      </aside>
+    </div>
+  </section>
+
+  <section id="plan" class="tab" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div class="card">
+      <h2 data-i18n="planTitle">Roadmap 24 semaines : 96 kg -> 82 kg</h2>
+      <p class="subtle" data-i18n="planSub">Rythme réaliste : environ 0.5 à 0.7 kg/semaine. Le but est de perdre le gras en protégeant la masse musculaire, le genou gauche et la symétrie.</p>
+      <div class="week-track" id="weekTrack"></div>
+    </div>
+    <div id="phaseList"></div>
+    <section class="notice danger-note" data-i18n="planNotice"><strong>Non négociables.</strong> Sommeil 7h minimum, eau 3L, protéines hautes, pas d'impact incontrôlé sur le genou gauche, pas de descente agressive sous 1600 kcal, sucre ajouté plafonné.</section>
+  </section>
+
+  <section id="nutrition" class="tab" role="tabpanel" aria-labelledby="tab-nutrition" hidden>
+    <div class="card">
+      <h2 data-i18n="nutTitle">Nutrition dynamique</h2>
+      <div class="grid">
+        <div>
+          <label for="mealWeek" data-i18n="nutRotation">Rotation repas</label>
+          <select id="mealWeek">
+            <option value="1" data-i18n="nutW1">Semaine 1 - Base structurelle</option>
+            <option value="2" data-i18n="nutW2">Semaine 2 - Fibres denses</option>
+            <option value="3" data-i18n="nutW3">Semaine 3 - Méditerranéen / refeed</option>
+            <option value="4" data-i18n="nutW4">Semaine 4 - Gut reset / deload</option>
+          </select>
+        </div>
+        <div>
+          <label for="dietType" data-i18n="nutDayType">Type de journée</label>
+          <select id="dietType">
+            <option value="weekday" data-i18n="nutWeekday">Lun-Ven standard</option>
+            <option value="weekend" data-i18n="nutWeekend">Weekend IF buffer</option>
+          </select>
+        </div>
+      </div>
+      <div class="notice success" style="margin-top:10px" data-i18n="nutNotice"><strong>Plancher fibres : 24g/jour.</strong> Priorité satiété, glycémie, digestion et régularité.</div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="nutTargets">Cibles actives</h2>
+      <div id="targetDetails" class="grid3"></div>
+    </div>
+    <div id="mealDisplay"></div>
+  </section>
+
+  <section id="training" class="tab" role="tabpanel" aria-labelledby="tab-training" hidden>
+    <div class="card">
+      <h2 data-i18n="trTitle">Training : asymétrie + genou gauche</h2>
+      <div class="notice" data-i18n="trNoticeLeft"><strong>Règle côté gauche.</strong> Chaque exercice unilatéral commence côté faible. Le côté droit copie exactement les reps du gauche.</div>
+      <div class="notice danger-note" style="margin-top:10px" data-i18n="trNoticeKnee"><strong>Genou gauche.</strong> Phase 1 : pas de flexion chargée au-delà de 90 degrés, pas de course, sauts, box jumps ou fentes lourdes. Douleur = arrêt.</div>
+      <div class="grid" style="margin-top:10px">
+        <div><label for="trackSelect" data-i18n="trOption">Option</label><select id="trackSelect"><option value="gym" data-i18n="trGym">Salle / poids</option><option value="bodyweight" data-i18n="trBodyweight">Poids du corps</option></select></div>
+        <div><label for="sessionSelect" data-i18n="trSession">Session</label><select id="sessionSelect"><option value="A">A - Push + quad safe</option><option value="B">B - Pull + chaîne postérieure</option><option value="C">C - Boxing + core</option><option value="D">D - Isolation asymétrie</option></select></div>
+      </div>
+    </div>
+    <div id="workoutDisplay"></div>
+    <section class="card">
+      <h2 data-i18n="trAuditTitle">Audit symétrie</h2>
+      <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px">
+        <div class="kpi"><strong id="symScore">--</strong><span data-i18n="trAuditScore">Score L/R</span></div>
+        <div class="kpi"><strong id="liftCount">0</strong><span data-i18n="trAuditLogs">Logs</span></div>
+        <div class="kpi"><strong id="leftRule" data-i18n="trAuditLeft">Gauche</strong><span data-i18n="trAuditStart">Commencer ici</span></div>
+      </div>
+      <div class="grid">
+        <div><label for="liftName" data-i18n="lblExercise">Exercice</label><input id="liftName" type="text" placeholder="Ex. Single-arm row"></div>
+        <div><label for="liftLeft" data-i18n="lblLeft">Gauche</label><input id="liftLeft" type="text" placeholder="Ex. 10 @ 16kg"></div>
+        <div><label for="liftRight" data-i18n="lblRight">Droite</label><input id="liftRight" type="text" placeholder="Ex. 10 @ 20kg"></div>
+        <div><label for="liftNote" data-i18n="lblNote">Note</label><input id="liftNote" type="text" placeholder="Sensation / douleur / stabilité"></div>
+      </div>
+      <div class="button-row"><button id="saveLiftBtn" data-i18n="btnSaveAudit">Sauver audit</button><button id="clearLiftsBtn" class="ghost" data-i18n="btnClearAudits">Effacer audits</button><button id="fillLiftBtn" class="secondary" data-i18n="btnExample">Exemple</button></div>
+      <div id="liftHistory" class="list"></div>
+    </section>
+  </section>
+
+  <section id="afterGoal" class="tab" role="tabpanel" aria-labelledby="tab-afterGoal" hidden>
+    <div class="card">
+      <h2 data-i18n="agTitle">Après 82 kg : choisir la suite</h2>
+      <p class="subtle" data-i18n="agSub">Une fois l'objectif atteint, ne remonte pas brutalement les calories. L'app peut passer en reverse dieting, maintenance ou lean bulk selon le but.</p>
+      <div class="button-row">
+        <button data-mode-button="reverse" class="purple" data-i18n="modeReverse">Reverse diet</button>
+        <button data-mode-button="maintenance" class="secondary" data-i18n="modeMaintenance">Maintenance</button>
+        <button data-mode-button="leanBulk" class="warning" data-i18n="modeLeanBulk">Lean bulk</button>
+      </div>
+    </div>
+    <div id="afterGoalCards"></div>
+  </section>
+</main>
+
+<div id="toast-container" aria-live="assertive"></div>
 
 <script>
-const TARGET_P=175,TARGET_C=155,TARGET_F=49,TARGET_KCAL=1770;
-let foodLog=[];
+const STORAGE_KEY = "bodyAuditorV9Complete_v3";
+const BASELINE = 96, GOAL = 82, MIN_CALORIES = 1600;
 
-function go(id){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
-  const tabs=['plan','food','macros','training','milestones','coach','calc'];
-  const idx=tabs.indexOf(id);
-  if(idx>=0) document.querySelectorAll('.tab')[idx].classList.add('on');
-  document.getElementById('pane-'+id).classList.add('on');
-}
-
-async function searchFood(){
-  const q=document.getElementById('food-q').value.trim();
-  if(!q) return;
-  const st=document.getElementById('food-status');
-  const res=document.getElementById('food-results');
-  st.innerHTML='<span class="spin">⟳</span> Searching USDA database...';
-  res.style.display='none';
-  try{
-    const r=await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(q)}&pageSize=8&api_key=DEMO_KEY`);
-    const d=await r.json();
-    if(!d.foods||!d.foods.length){st.textContent='No results. Try different terms.';return;}
-    st.textContent=d.foods.length+' results found';
-    res.innerHTML='';
-    d.foods.forEach(f=>{
-      const n=f.foodNutrients||[];
-      const get=(name)=>{const nu=n.find(x=>x.nutrientName&&x.nutrientName.toLowerCase().includes(name));return nu?Math.round(nu.value*10)/10:0;};
-      const kcal=get('energy')||get('calor');
-      const prot=get('protein');
-      const carb=get('carbohydrate');
-      const fat=get('total lipid');
-      const div=document.createElement('div');
-      div.className='food-item';
-      div.innerHTML=`<div class="food-name">${f.description.substring(0,60)}</div><div class="food-meta">${f.brandOwner||f.dataType||'Generic'}</div><div class="food-macros"><span style="color:#2a78d6">P: ${prot}g</span><span style="color:#1baf7a">C: ${carb}g</span><span style="color:#eda100">F: ${fat}g</span><span style="color:var(--text-muted)">${kcal} kcal</span><span style="color:var(--text-muted);font-size:10px">per 100g</span></div>`;
-      div.onclick=()=>addFood(f.description,kcal,prot,carb,fat);
-      res.appendChild(div);
-    });
-    res.style.display='block';
-  }catch(e){st.textContent='USDA search failed. Check network.';}
-}
-
-function addFood(name,kcal,p,c,f){
-  const qty=parseFloat(document.getElementById('food-qty').value)||100;
-  const s=qty/100;
-  foodLog.push({name:name.substring(0,40),qty,kcal:Math.round(kcal*s),p:Math.round(p*s*10)/10,c:Math.round(c*s*10)/10,f:Math.round(f*s*10)/10});
-  renderLog();
-  document.getElementById('food-results').style.display='none';
-  document.getElementById('food-status').textContent='Added: '+name.substring(0,30)+' ('+qty+'g)';
-}
-
-function renderLog(){
-  const list=document.getElementById('food-log-list');
-  const empty=document.getElementById('log-empty');
-  const totK=foodLog.reduce((a,x)=>a+x.kcal,0);
-  const totP=Math.round(foodLog.reduce((a,x)=>a+x.p,0)*10)/10;
-  const totC=Math.round(foodLog.reduce((a,x)=>a+x.c,0)*10)/10;
-  const totF=Math.round(foodLog.reduce((a,x)=>a+x.f,0)*10)/10;
-  document.getElementById('log-kcal').textContent=totK;
-  document.getElementById('log-p').textContent=totP+'g';
-  document.getElementById('log-c').textContent=totC+'g';
-  document.getElementById('log-f').textContent=totF+'g';
-  document.getElementById('pp-bar').style.width=Math.min(100,Math.round(totP/TARGET_P*100))+'%';
-  document.getElementById('cp-bar').style.width=Math.min(100,Math.round(totC/TARGET_C*100))+'%';
-  document.getElementById('fp-bar').style.width=Math.min(100,Math.round(totF/TARGET_F*100))+'%';
-  document.getElementById('pp-lbl').textContent=totP+' / '+TARGET_P+'g';
-  document.getElementById('cp-lbl').textContent=totC+' / '+TARGET_C+'g';
-  document.getElementById('fp-lbl').textContent=totF+' / '+TARGET_F+'g';
-  document.getElementById('hdr-logged').textContent=totK;
-  document.getElementById('hdr-remain').textContent=Math.max(0,TARGET_KCAL-totK);
-  document.getElementById('hdr-prot').textContent=totP+'g';
-  if(!foodLog.length){list.innerHTML='';empty.style.display='block';return;}
-  empty.style.display='none';
-  list.innerHTML=foodLog.map((e,i)=>`<div class="log-entry"><div><div class="log-name">${e.name} <span style="color:var(--text-muted);font-size:10px">(${e.qty}g)</span></div><div class="log-macros">${e.kcal} kcal · P${e.p}g · C${e.c}g · F${e.f}g</div></div><button class="log-del" onclick="removeFood(${i})">×</button></div>`).join('');
-}
-
-function removeFood(i){foodLog.splice(i,1);renderLog();}
-
-function getFoodLogSummary(){
-  if(!foodLog.length) return 'nothing logged yet';
-  const totK=foodLog.reduce((a,x)=>a+x.kcal,0);
-  const totP=Math.round(foodLog.reduce((a,x)=>a+x.p,0));
-  return foodLog.map(e=>e.name+' '+e.qty+'g').join(', ')+'. Total: '+totK+' kcal, '+totP+'g protein. Target: 1770 kcal, 175g protein.';
-}
-
-async function sendChat(){
-  const inp=document.getElementById('chat-input');
-  const q=inp.value.trim();
-  if(!q) return;
-  inp.value='';
-  askCoach(q);
-}
-
-async function askCoach(q){
-  const msgs=document.getElementById('chat-msgs');
-  const uDiv=document.createElement('div');
-  uDiv.className='msg';
-  uDiv.innerHTML=`<div class="msg-who user">You</div><div class="msg-body">${q}</div>`;
-  msgs.appendChild(uDiv);
-  const aDiv=document.createElement('div');
-  aDiv.className='msg';
-  const replyId='ai-reply-'+Date.now();
-  aDiv.innerHTML=`<div class="msg-who ai">AI Coach</div><div class="msg-body" id="${replyId}"><span class="spin">⟳</span> Thinking...</div>`;
-  msgs.appendChild(aDiv);
-  msgs.scrollTop=msgs.scrollHeight;
-  go('coach');
-  try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-6',
-        max_tokens:1000,
-        system:`You are an elite personal trainer and nutritionist. Client profile: DOM, 48yo male, started 96kg/179cm, goal 80kg at 10-12% body fat (24-week plan, Phase 1 = 12 weeks targeting 82-84kg at 17-19% BF). Phase 1 targets: 1770 kcal/day, 175g protein, 155g carbs, 49g fat. Left knee constraint — no barbell squats, no lunges, no jumping, no skip rope. Training: Push/Pull/Legs split + boxing cardio. Supplements: creatine 5g/day, whey isolate post-WO, Vit D3 5000 IU, Mg glycinate 400mg PM, Omega-3 3g, Zinc 25mg. TDEE: 2212 kcal sedentary. BMR: 1843 kcal. Body type: endomorphic. Location: Antananarivo, Madagascar. Be direct, evidence-based, and concise. No fluff. Actionable advice only. Bullet points where helpful.`,
-        messages:[{role:'user',content:q}]
-      })
-    });
-    const d=await r.json();
-    const reply=d.content&&d.content[0]&&d.content[0].text?d.content[0].text:'No response received.';
-    document.getElementById(replyId).textContent=reply;
-  }catch(e){
-    document.getElementById(replyId).textContent='Coach unavailable. Check internet connection.';
+// --- BILINGUAL DATA STRUCTURE ---
+const I18N = {
+  fr: {
+    title: "Body Auditor V9", subtitle: "Programme personnel 96 kg -> 82 kg, nutrition, entraînement, asymétrie, genou gauche, puis maintenance, reverse diet et lean bulk.",
+    dateLabel: "Date suivie", phaseLabel: "Phase active", modeFatLoss: "Fat loss 96 -> 82", modeReverse: "Reverse dieting", modeMaintenance: "Maintenance", modeLeanBulk: "Lean bulk",
+    navDashboard: "Dashboard", navPlan: "Plan 24 semaines", navNutrition: "Nutrition", navTraining: "Training", navAfterGoal: "Après objectif",
+    kpiWeight: "Poids actuel", kpiGoal: "Objectif", kpiWater: "/ 3000ml eau", kpiAdherence: "Adhérence",
+    dashJournal: "Journal du jour", inWeight: "Poids matin (kg)", inWater: "Ajouter eau (ml)", inSleep: "Sommeil (h)", inEnergy: "Énergie 1-5", inSteps: "Pas", inTraining: "Training fait", optNone: "Non renseigné", optYes: "Oui", optNo: "Non",
+    btnSaveDay: "Enregistrer journée", btnAddWater: "Ajouter eau", btnResetDay: "Réinitialiser jour",
+    dashQuickFoods: "Aliments rapides Madagascar", dashAddFood: "Ajouter un aliment", lblName: "Nom", lblCal: "Calories", lblProtein: "Protéines (g)", lblCarbs: "Glucides (g)", lblFat: "Lipides (g)", lblFiber: "Fibres (g)", btnAdd: "Ajouter", btnExport: "Exporter", btnImport: "Importer",
+    dashWeightTrend: "Tendance poids", asideGoal: "Objectif", statLost: "Perdu", statRemain: "Restant", statWeek: "Semaine", asideProtocol: "Protocole du jour", asideCoach: "Coach", asideHistory: "Historique récent",
+    noticeMedical: "Ce tableau aide au suivi personnel. Il ne remplace pas un avis médical, surtout en cas de douleur, fatigue anormale, traitement, blessure ou perte de poids rapide.",
+    planTitle: "Roadmap 24 semaines : 96 kg -> 82 kg", planSub: "Rythme réaliste : environ 0.5 à 0.7 kg/semaine. Le but est de perdre le gras en protégeant la masse musculaire, le genou gauche et la symétrie.", planNotice: "<strong>Non négociables.</strong> Sommeil 7h minimum, eau 3L, protéines hautes, pas d'impact incontrôlé sur le genou gauche, pas de descente agressive sous 1600 kcal, sucre ajouté plafonné.",
+    nutTitle: "Nutrition dynamique", nutRotation: "Rotation repas", nutW1: "Semaine 1 - Base structurelle", nutW2: "Semaine 2 - Fibres denses", nutW3: "Semaine 3 - Méditerranéen / refeed", nutW4: "Semaine 4 - Gut reset / deload", nutDayType: "Type de journée", nutWeekday: "Lun-Ven standard", nutWeekend: "Weekend IF buffer", nutNotice: "<strong>Plancher fibres : 24g/jour.</strong> Priorité satiété, glycémie, digestion et régularité.", nutTargets: "Cibles actives",
+    trTitle: "Training : asymétrie + genou gauche", trNoticeLeft: "<strong>Règle côté gauche.</strong> Chaque exercice unilatéral commence côté faible. Le côté droit copie exactement les reps du gauche.", trNoticeKnee: "<strong>Genou gauche.</strong> Phase 1 : pas de flexion chargée au-delà de 90 degrés, pas de course, sauts, box jumps ou fentes lourdes. Douleur = arrêt.", trOption: "Option", trGym: "Salle / poids", trBodyweight: "Poids du corps", trSession: "Session", trAuditTitle: "Audit symétrie", trAuditScore: "Score L/R", trAuditLogs: "Logs", trAuditLeft: "Gauche", trAuditStart: "Commencer ici", lblExercise: "Exercice", lblLeft: "Gauche", lblRight: "Droite", lblNote: "Note", btnSaveAudit: "Sauver audit", btnClearAudits: "Effacer audits", btnExample: "Exemple",
+    agTitle: "Après 82 kg : choisir la suite", agSub: "Une fois l'objectif atteint, ne remonte pas brutalement les calories. L'app peut passer en reverse dieting, maintenance ou lean bulk selon le but.",
+    toastDaySaved: "Journée enregistrée.", toastInvalidWater: "Quantité d'eau invalide.", toastFoodReq: "Nom et calories requis.", toastPhaseOn: "Phase activée.", toastExport: "Données exportées.", toastImportOk: "Import réussi.", toastImportFail: "Fichier import invalide.", toastInvalidBackup: "Sauvegarde locale illisible. Nouvelle sauvegarde créée.", toastLiftReq: "Remplis exercice, gauche et droite.", toastLangChanged: "Langue changée.",
+    coachGoal: "Objectif 82 kg atteint ou dépassé. Passe en reverse diet ou maintenance avant de penser lean bulk.", coachNoFood: "Commence par enregistrer les repas du jour pour rendre le coach utile.", coachMinCal: "Attention : ne descends pas sous 1600 kcal sans suivi professionnel.", coachProtein: (v) => `Il manque ${v}g de protéines.`, coachFiber: (v) => `Fibres basses : vise au moins ${v}g pour satiété et digestion.`, coachWater: (v) => `Hydratation : ${v}ml restants.`, coachSleep: "Sommeil sous 7h : priorité récupération, faim et hormones de perte de gras.", coachReverse: "Reverse diet : ajoute peu à peu les calories, surveille la moyenne de poids 7 jours.", coachLeanBulk: "Lean bulk : vise une prise lente. Si le tour de taille monte vite, reviens maintenance 7 jours.", coachStall: "Tendance lente malgré bonne adhérence : vérifie précision repas, pas, stress et sommeil avant de réduire les calories.", coachFastLoss: "Perte rapide sur 7 mesures : surveille énergie, force et faim. Ne sacrifie pas la masse musculaire.", coachAligned: "Journée alignée avec la phase active.",
+    chartNoData: "Ajoute au moins deux poids pour voir la tendance", chartGoal: "Goal 82kg",
+    protocols: {1:"Push + quad safe",2:"Boxing + core",3:"Pull + posterior chain",4:"Boxing technique / zone 2",5:"Leg safe + asymmetry",6:"Boxing ou récupération active",0:"Repos complet + mobilité"}
+  },
+  en: {
+    title: "Body Auditor V9", subtitle: "Personal program 96 kg -> 82 kg, nutrition, training, asymmetry, left knee, then maintenance, reverse diet and lean bulk.",
+    dateLabel: "Tracked date", phaseLabel: "Active phase", modeFatLoss: "Fat loss 96 -> 82", modeReverse: "Reverse dieting", modeMaintenance: "Maintenance", modeLeanBulk: "Lean bulk",
+    navDashboard: "Dashboard", navPlan: "24-week Plan", navNutrition: "Nutrition", navTraining: "Training", navAfterGoal: "After Goal",
+    kpiWeight: "Current weight", kpiGoal: "Goal", kpiWater: "/ 3000ml water", kpiAdherence: "Adherence",
+    dashJournal: "Daily Journal", inWeight: "Morning weight (kg)", inWater: "Add water (ml)", inSleep: "Sleep (h)", inEnergy: "Energy 1-5", inSteps: "Steps", inTraining: "Training done", optNone: "Not specified", optYes: "Yes", optNo: "No",
+    btnSaveDay: "Save day", btnAddWater: "Add water", btnResetDay: "Reset day",
+    dashQuickFoods: "Quick Madagascar Foods", dashAddFood: "Add custom food", lblName: "Name", lblCal: "Calories", lblProtein: "Protein (g)", lblCarbs: "Carbs (g)", lblFat: "Fat (g)", lblFiber: "Fiber (g)", btnAdd: "Add", btnExport: "Export", btnImport: "Import",
+    dashWeightTrend: "Weight trend", asideGoal: "Goal", statLost: "Lost", statRemain: "Remaining", statWeek: "Week", asideProtocol: "Today's protocol", asideCoach: "Coach", asideHistory: "Recent history",
+    noticeMedical: "This dashboard aids personal tracking. It does not replace medical advice, especially in case of pain, abnormal fatigue, treatment, injury, or rapid weight loss.",
+    planTitle: "24-week Roadmap: 96 kg -> 82 kg", planSub: "Realistic pace: about 0.5 to 0.7 kg/week. The goal is to lose fat while protecting muscle mass, the left knee, and symmetry.", planNotice: "<strong>Non-negotiables.</strong> Minimum 7h sleep, 3L water, high protein, no uncontrolled impact on left knee, no aggressive drop below 1600 kcal, capped added sugar.",
+    nutTitle: "Dynamic nutrition", nutRotation: "Meal rotation", nutW1: "Week 1 - Structural base", nutW2: "Week 2 - Dense fibers", nutW3: "Week 3 - Mediterranean / refeed", nutW4: "Week 4 - Gut reset / deload", nutDayType: "Day type", nutWeekday: "Mon-Fri standard", nutWeekend: "Weekend IF buffer", nutNotice: "<strong>Fiber floor: 24g/day.</strong> Priority for satiety, blood sugar, digestion, and regularity.", nutTargets: "Active targets",
+    trTitle: "Training: asymmetry + left knee", trNoticeLeft: "<strong>Left side rule.</strong> Every unilateral exercise starts on the weak side. The right side exactly matches the left's reps.", trNoticeKnee: "<strong>Left knee.</strong> Phase 1: no loaded flexion beyond 90 degrees, no running, jumps, box jumps, or heavy lunges. Pain = stop.", trOption: "Option", trGym: "Gym / weights", trBodyweight: "Bodyweight", trSession: "Session", trAuditTitle: "Symmetry audit", trAuditScore: "L/R Score", trAuditLogs: "Logs", trAuditLeft: "Left", trAuditStart: "Start here", lblExercise: "Exercise", lblLeft: "Left", lblRight: "Right", lblNote: "Note", btnSaveAudit: "Save audit", btnClearAudits: "Clear audits", btnExample: "Example",
+    agTitle: "After 82 kg: choose the next step", agSub: "Once the goal is reached, do not brutally increase calories. The app can switch to reverse dieting, maintenance, or lean bulk depending on the goal.",
+    toastDaySaved: "Day saved.", toastInvalidWater: "Invalid water amount.", toastFoodReq: "Name and calories required.", toastPhaseOn: "Phase activated.", toastExport: "Data exported.", toastImportOk: "Import successful.", toastImportFail: "Invalid import file.", toastInvalidBackup: "Unreadable local backup. New backup created.", toastLiftReq: "Fill exercise, left and right.", toastLangChanged: "Language changed.",
+    coachGoal: "Goal 82 kg reached or exceeded. Switch to reverse diet or maintenance before considering a lean bulk.", coachNoFood: "Start by logging today's meals to make the coach useful.", coachMinCal: "Warning: do not drop below 1600 kcal without professional supervision.", coachProtein: (v) => `Missing ${v}g of protein.`, coachFiber: (v) => `Low fiber: aim for at least ${v}g for satiety and digestion.`, coachWater: (v) => `Hydration: ${v}ml remaining.`, coachSleep: "Sleep under 7h: prioritize recovery, hunger, and fat loss hormones.", coachReverse: "Reverse diet: gradually add calories, monitor 7-day weight average.", coachLeanBulk: "Lean bulk: aim for a slow gain. If waist grows fast, return to maintenance for 7 days.", coachStall: "Slow trend despite good adherence: check meal accuracy, steps, stress, and sleep before cutting calories.", coachFastLoss: "Rapid loss over 7 measurements: monitor energy, strength, and hunger. Don't sacrifice muscle mass.", coachAligned: "Day aligned with the active phase.",
+    chartNoData: "Add at least two weights to see the trend", chartGoal: "Goal 82kg",
+    protocols: {1:"Push + quad safe",2:"Boxing + core",3:"Pull + posterior chain",4:"Boxing technique / zone 2",5:"Leg safe + asymmetry",6:"Boxing or active recovery",0:"Full rest + mobility"}
   }
-  msgs.scrollTop=msgs.scrollHeight;
+};
+
+// Helper to get translated string
+const t = (key, ...args) => {
+  const str = I18N[app.profile.lang]?.[key] || I18N.fr[key];
+  return typeof str === 'function' ? str(...args) : str;
+};
+
+const MODES = {
+  fatLoss:{fr:"Fat loss", en:"Fat loss", calories:1776, protein:152, carbs:226, fat:29, fiber:24, water:3000},
+  reverse:{fr:"Reverse diet", en:"Reverse diet", calories:1900, protein:155, carbs:245, fat:35, fiber:24, water:3000},
+  maintenance:{fr:"Maintenance", en:"Maintenance", calories:2200, protein:150, carbs:280, fat:55, fiber:25, water:3000},
+  leanBulk:{fr:"Lean bulk", en:"Lean bulk", calories:2400, protein:160, carbs:310, fat:65, fiber:25, water:3000}
+};
+
+const QUICK_FOODS = [
+  {name:{fr:"Oeufs", en:"Eggs"}, calories:280, protein:24, carbs:2, fat:18, fiber:0},
+  {name:{fr:"Poulet", en:"Chicken"}, calories:250, protein:45, carbs:0, fat:5, fiber:0},
+  {name:{fr:"Steak zebu", en:"Zebu Steak"}, calories:320, protein:42, carbs:0, fat:15, fiber:0},
+  {name:{fr:"Thon", en:"Tuna"}, calories:180, protein:38, carbs:0, fat:2, fiber:0},
+  {name:{fr:"Riz", en:"Rice"}, calories:220, protein:5, carbs:48, fat:1, fiber:2},
+  {name:{fr:"Patate douce", en:"Sweet potato"}, calories:180, protein:4, carbs:41, fat:0, fiber:6},
+  {name:{fr:"Manioc", en:"Cassava"}, calories:160, protein:2, carbs:38, fat:0, fiber:2},
+  {name:{fr:"Ravitoto", en:"Cassava leaves"}, calories:240, protein:8, carbs:14, fat:16, fiber:7}
+];
+
+const PHASES = [
+  {weeks:"1-4", title:{fr:"Phase 1 - Adaptation neuromusculaire", en:"Phase 1 - Neuromuscular adaptation"}, target:"94.0 kg", color:"green", body:{fr:"Construire la régularité, corriger les patterns posturaux, éliminer les crashs d'énergie. Genou gauche : zéro impact, ROM contrôlé, déficit modéré.", en:"Build consistency, correct postural patterns, eliminate energy crashes. Left knee: zero impact, controlled ROM, moderate deficit."}},
+  {weeks:"5-8", title:{fr:"Phase 2 - Shift métabolique", en:"Phase 2 - Metabolic shift"}, target:"91.5 kg", color:"amber", body:{fr:"Progressive overload, densité d'entraînement, carb cycling : 170g repos, 250g training. Refeed tous les 10-12 jours si adhérence bonne.", en:"Progressive overload, training density, carb cycling: 170g rest, 250g training. Refeed every 10-12 days if adherence is good."}},
+  {weeks:"9-12", title:{fr:"Phase 3 - Definition push", en:"Phase 3 - Definition push"}, target:"89.0 kg", color:"blue", body:{fr:"Augmenter la précision. Protéines vers 160g si fatigue ou faim. Boxing intervals et audit asymétrie hebdomadaire.", en:"Increase precision. Protein towards 160g if fatigued or hungry. Boxing intervals and weekly asymmetry audit."}},
+  {weeks:"Reset", title:{fr:"Reset métabolique", en:"Metabolic reset"}, target:"7 jours maintenance", color:"purple", body:{fr:"Maintenance calories, deload complet, marche, mobilité, sommeil. Sert à réduire fatigue et plateau avant le bloc final.", en:"Maintenance calories, full deload, walking, mobility, sleep. Serves to reduce fatigue and plateau before the final block."}},
+  {weeks:"13-18", title:{fr:"Phase 4 - Lean acceleration", en:"Phase 4 - Lean acceleration"}, target:"85.0 kg", color:"purple", body:{fr:"Recomposition, fréquence plus haute, volume contrôlé. HIIT boxing 3x/semaine si récupération OK. Plyo seulement si genou sans douleur 4 semaines.", en:"Recomposition, higher frequency, controlled volume. Boxing HIIT 3x/week if recovery is OK. Plyo only if knee is pain-free for 4 weeks."}},
+  {weeks:"19-24", title:{fr:"Phase 5 - Final drive", en:"Phase 5 - Final drive"}, target:"82.0 kg", color:"red", body:{fr:"Nutrition précise, carb periodisation, symétrie maximale, protéines 160g+, maintien force. Objectif : arriver sec sans casser la récupération.", en:"Precise nutrition, carb periodization, max symmetry, protein 160g+, maintain strength. Goal: arrive lean without breaking recovery."}}
+];
+
+// To save space and prevent massive code blocks, I'm using a helper to fetch Meal/Workout strings based on lang
+const getMeals = () => ({
+  1:{ weekday:[ ["07:00", {fr:"High-Fiber Berry Protein Oats", en:"High-Fiber Berry Protein Oats"}, {fr:"50g oats, 35g whey, 100g raspberries, 15g chia, water", en:"50g oats, 35g whey, 100g raspberries, 15g chia, water"}, ["440 kcal","35g P","14g fiber"], {fr:"Swap: apple + flaxseed + egg whites", en:"Swap: apple + flaxseed + egg whites"}], ["12:30", {fr:"Shredded Chicken Fiber Wrap", en:"Shredded Chicken Fiber Wrap"}, {fr:"150g chicken, high-fiber tortilla, 50g avocado, lettuce, Greek yogurt", en:"150g chicken, high-fiber tortilla, 50g avocado, lettuce, Greek yogurt"}, ["450 kcal","42g P","12g fiber"], {fr:"Swap: tuna in water + flatbread", en:"Swap: tuna in water + flatbread"}], ["15:30", {fr:"Pre-workout shake", en:"Pre-workout shake"}, {fr:"30g whey, almond milk, spinach, 20g peanut butter, creatine optional", en:"30g whey, almond milk, spinach, 20g peanut butter, creatine optional"}, ["290 kcal","30g P","4g fiber"], {fr:"Keep lean and fast", en:"Keep lean and fast"}], ["19:00", {fr:"Lean Beef & Broccoli Bowl", en:"Lean Beef & Broccoli Bowl"}, {fr:"150g lean beef, 200g broccoli, 100g brown rice, soy, garlic", en:"150g lean beef, 200g broccoli, 100g brown rice, soy, garlic"}, ["516 kcal","45g P","8g fiber"], {fr:"Swap: salmon or turkey mince", en:"Swap: salmon or turkey mince"}] ], weekend:[ ["Skip AM", {fr:"Intermittent fast", en:"Intermittent fast"}, {fr:"Coffee, tea, water. Save calories for social dinner.", en:"Coffee, tea, water. Save calories for social dinner."}, ["0 kcal"], ""], ["13:00", {fr:"Greek Yogurt Protein Bowl", en:"Greek Yogurt Protein Bowl"}, {fr:"250g fat-free Greek yogurt, whey, berries, walnuts, honey max 10g", en:"250g fat-free Greek yogurt, whey, berries, walnuts, honey max 10g"}, ["360 kcal","55g P"], {fr:"Swap: cottage cheese + cinnamon", en:"Swap: cottage cheese + cinnamon"}], ["19:30", {fr:"Social dinner buffer", en:"Social dinner buffer"}, {fr:"~1300 kcal remaining. Grilled protein, double veg, sauces controlled.", en:"~1300 kcal remaining. Grilled protein, double veg, sauces controlled."}, ["~1300 kcal", {fr:"protein first", en:"protein first"}], {fr:"Wine counts against carbs", en:"Wine counts against carbs"}] ] },
+  2:{ weekday:[ ["07:00", {fr:"Chocolate Blackberry Shake", en:"Chocolate Blackberry Shake"}, {fr:"35g chocolate whey, blackberries, flaxseed, almond milk", en:"35g chocolate whey, blackberries, flaxseed, almond milk"}, ["420 kcal","33g P","11g fiber"], {fr:"Any berries OK", en:"Any berries OK"}], ["12:00", {fr:"Turkey & Black Bean Bowl", en:"Turkey & Black Bean Bowl"}, {fr:"150g turkey, black beans, tomato, spinach, lime, cumin", en:"150g turkey, black beans, tomato, spinach, lime, cumin"}, ["460 kcal","44g P","13g fiber"], {fr:"Budget swap: TVP", en:"Budget swap: TVP"}], ["15:30", {fr:"Rice Cakes + Almond Butter", en:"Rice Cakes + Almond Butter"}, {fr:"3 rice cakes, 20g almond butter, whey in water", en:"3 rice cakes, 20g almond butter, whey in water"}, ["280 kcal","28g P"], ""], ["19:00", {fr:"Salmon & Asparagus Stack", en:"Salmon & Asparagus Stack"}, {fr:"150g salmon, asparagus, quinoa, lemon, dill", en:"150g salmon, asparagus, quinoa, lemon, dill"}, ["516 kcal","42g P","9g fiber"], {fr:"Swap canned salmon + edamame", en:"Swap canned salmon + edamame"}] ], weekend:[ ["Skip AM", {fr:"16:8 fast", en:"16:8 fast"}, {fr:"Coffee black, water. Gut and insulin reset.", en:"Coffee black, water. Gut and insulin reset."}, ["0 kcal"], ""], ["12:00", {fr:"Egg + White Scramble", en:"Egg + White Scramble"}, {fr:"2 eggs, 4 whites, mushrooms, onion, toast, light feta", en:"2 eggs, 4 whites, mushrooms, onion, toast, light feta"}, ["490 kcal","42g P"], ""], ["19:30", {fr:"Lean social dinner", en:"Lean social dinner"}, {fr:"~1200 kcal. Grilled protein, salad, veg. Avoid creamy sauces.", en:"~1200 kcal. Grilled protein, salad, veg. Avoid creamy sauces."}, ["~1200 kcal buffer"], {fr:"Wine max 2 glasses", en:"Wine max 2 glasses"}] ] },
+  3:{ weekday:[ ["07:00", {fr:"Mediterranean Yogurt Bowl", en:"Mediterranean Yogurt Bowl"}, {fr:"Greek yogurt, whey, cucumber, olives, mint, za'atar", en:"Greek yogurt, whey, cucumber, olives, mint, za'atar"}, ["380 kcal","50g P"], {fr:"Swap: labneh", en:"Swap: labneh"}], ["12:00", {fr:"Chicken Tabbouleh", en:"Chicken Tabbouleh"}, {fr:"Chicken, bulgur, parsley, tomato, lemon, olive oil", en:"Chicken, bulgur, parsley, tomato, lemon, olive oil"}, ["480 kcal","44g P","10g fiber"], {fr:"Lower carb: cauliflower tabbouleh", en:"Lower carb: cauliflower tabbouleh"}], ["15:30", {fr:"Dates + Protein", en:"Dates + Protein"}, {fr:"3 dates, 30g whey, creatine", en:"3 dates, 30g whey, creatine"}, ["310 kcal","27g P"], {fr:"Swap: banana + whey", en:"Swap: banana + whey"}], ["19:00", {fr:"White Fish & Chickpea Stew", en:"White Fish & Chickpea Stew"}, {fr:"White fish, chickpeas, spinach, tomato, cumin, paprika", en:"White fish, chickpeas, spinach, tomato, cumin, paprika"}, ["476 kcal","48g P","12g fiber"], {fr:"Swap: tuna/salmon", en:"Swap: tuna/salmon"}] ], weekend:[ ["Skip AM", {fr:"Mediterranean fast", en:"Mediterranean fast"}, {fr:"Herbal tea or black coffee only.", en:"Herbal tea or black coffee only."}, ["0 kcal"], ""], ["12:00", {fr:"Shakshuka Protein Brunch", en:"Shakshuka Protein Brunch"}, {fr:"3 eggs in tomato sauce, pita, feta", en:"3 eggs in tomato sauce, pita, feta"}, ["420 kcal","28g P"], {fr:"Add whites to raise protein", en:"Add whites to raise protein"}], ["19:30", {fr:"Social window dinner", en:"Social window dinner"}, {fr:"Fish, grilled meats and salads. Avoid desserts/refined carbs.", en:"Fish, grilled meats and salads. Avoid desserts/refined carbs."}, ["~1200 kcal buffer"], {fr:"Olive oil max 1 tbsp", en:"Olive oil max 1 tbsp"}] ] },
+  4:{ weekday:[ ["07:00", {fr:"Gut Reset Smoothie", en:"Gut Reset Smoothie"}, {fr:"Whey, papaya, ginger, coconut water, flaxseed", en:"Whey, papaya, ginger, coconut water, flaxseed"}, ["380 kcal","33g P"], {fr:"Swap pineapple", en:"Swap pineapple"}], ["12:00", {fr:"Steamed Fish & Rice", en:"Steamed Fish & Rice"}, {fr:"White fish, rice, broccoli, olive oil, light soy", en:"White fish, rice, broccoli, olive oil, light soy"}, ["440 kcal","46g P"], {fr:"Keep bland and clean", en:"Keep bland and clean"}], ["15:30", {fr:"Protein Reset Shake", en:"Protein Reset Shake"}, {fr:"Plain whey in water, glutamine optional, rice cake optional", en:"Plain whey in water, glutamine optional, rice cake optional"}, ["200 kcal","27g P"], ""], ["19:00", {fr:"Turkey & Courgette Bowl", en:"Turkey & Courgette Bowl"}, {fr:"Turkey breast, courgette, sweet potato, herbs", en:"Turkey breast, courgette, sweet potato, herbs"}, ["456 kcal","44g P"], {fr:"Avoid bloat foods this week", en:"Avoid bloat foods this week"}] ], weekend:[ ["Skip AM", {fr:"16-hour gut repair fast", en:"16-hour gut repair fast"}, {fr:"Water, tea, coffee. Do not train hard fasted.", en:"Water, tea, coffee. Do not train hard fasted."}, ["0 kcal"], ""], ["14:00", {fr:"Simple Protein + Rice", en:"Simple Protein + Rice"}, {fr:"3 eggs, white rice, plain yogurt", en:"3 eggs, white rice, plain yogurt"}, ["480 kcal","38g P"], ""], ["19:00", {fr:"Clean dinner", en:"Clean dinner"}, {fr:"~1100 kcal remaining. No alcohol, no processed food.", en:"~1100 kcal remaining. No alcohol, no processed food."}, ["~1100 kcal", {fr:"clean only", en:"clean only"}], ""] ] }
+});
+const MEALS = getMeals();
+
+const getWorkouts = () => ({
+  gym:{ A:[{fr:"Session A - Upper Push + Quad safe", en:"Session A - Upper Push + Quad safe"}, {fr:"Pressing seated/lying. Leg work controlled, stop at 90 degrees.", en:"Pressing seated/lying. Leg work controlled, stop at 90 degrees."},[ [{fr:"Incline Dumbbell Press", en:"Incline Dumbbell Press"},{fr:"4x10-12, 90s rest", en:"4x10-12, 90s rest"},{fr:"Unilateral control. Note shoulder imbalance.", en:"Unilateral control. Note shoulder imbalance."}], [{fr:"Seated Machine Press", en:"Seated Machine Press"},{fr:"3x12, 60s rest", en:"3x12, 60s rest"},{fr:"Control eccentric, no bounce.", en:"Control eccentric, no bounce."}], [{fr:"Lateral Raises unilateral", en:"Lateral Raises unilateral"},{fr:"3x15 each arm", en:"3x15 each arm"},{fr:"Left first. Right matches exactly.", en:"Left first. Right matches exactly."}], [{fr:"Leg Press controlled", en:"Leg Press controlled"},{fr:"4x12, 90s rest", en:"4x12, 90s rest"},{fr:"Knee safe. Stop at 90 degrees. Never lock out.", en:"Knee safe. Stop at 90 degrees. Never lock out."}], [{fr:"Single-leg Leg Extension", en:"Single-leg Leg Extension"},{fr:"3x12 each", en:"3x12 each"},{fr:"Low load VMO work.", en:"Low load VMO work."}], [{fr:"Cable Tricep Pushdown", en:"Cable Tricep Pushdown"},{fr:"3x15", en:"3x15"},{fr:"Elbows pinned.", en:"Elbows pinned."}] ]], B:[{fr:"Session B - Upper Pull + Posterior Chain", en:"Session B - Upper Pull + Posterior Chain"}, {fr:"Back width/depth. Romanian deadlift instead of conventional.", en:"Back width/depth. Romanian deadlift instead of conventional."},[ [{fr:"Single-arm Dumbbell Row", en:"Single-arm Dumbbell Row"},{fr:"4x10-12 each", en:"4x10-12 each"},{fr:"Left first. Track weekly gap.", en:"Left first. Track weekly gap."}], [{fr:"Close-grip Lat Pulldown", en:"Close-grip Lat Pulldown"},{fr:"4x10", en:"4x10"},{fr:"Full stretch, pull to upper chest.", en:"Full stretch, pull to upper chest."}], [{fr:"Unilateral Cable Row", en:"Unilateral Cable Row"},{fr:"3x12 each", en:"3x12 each"},{fr:"One arm at a time.", en:"One arm at a time."}], [{fr:"Romanian Deadlift", en:"Romanian Deadlift"},{fr:"3x10", en:"3x10"},{fr:"Hip hinge, minimal knee bend.", en:"Hip hinge, minimal knee bend."}], [{fr:"Face Pulls", en:"Face Pulls"},{fr:"3x20", en:"3x20"},{fr:"Posterior delt and rotator cuff.", en:"Posterior delt and rotator cuff."}], [{fr:"Alternating DB Curl", en:"Alternating DB Curl"},{fr:"3x12 each", en:"3x12 each"},{fr:"Note dominant side compensation.", en:"Note dominant side compensation."}] ]], C:[{fr:"Session C - Boxing + Core", en:"Session C - Boxing + Core"}, {fr:"No-impact cardio. No aggressive pivots with left knee.", en:"No-impact cardio. No aggressive pivots with left knee."},[ [{fr:"Shadow boxing warm-up", en:"Shadow boxing warm-up"},{fr:"5-10 min", en:"5-10 min"},{fr:"Phase 1 shadow only if knee sensitive.", en:"Phase 1 shadow only if knee sensitive."}], [{fr:"Heavy Bag Jab-Cross", en:"Heavy Bag Jab-Cross"},{fr:"5x2 min, 60s rest", en:"5x2 min, 60s rest"},{fr:"Track left/right power.", en:"Track left/right power."}], [{fr:"Plank", en:"Plank"},{fr:"3x45-60s", en:"3x45-60s"},{fr:"Posterior pelvic tilt.", en:"Posterior pelvic tilt."}], [{fr:"Side Plank", en:"Side Plank"},{fr:"3x30-45s each", en:"3x30-45s each"},{fr:"Left first.", en:"Left first."}], [{fr:"Dead Bug", en:"Dead Bug"},{fr:"3x10 slow", en:"3x10 slow"},{fr:"Low back stays down.", en:"Low back stays down."}], [{fr:"Pallof Press", en:"Pallof Press"},{fr:"3x12 each", en:"3x12 each"},{fr:"Anti-rotation audit.", en:"Anti-rotation audit."}] ]], D:[{fr:"Session D - Asymmetry Isolation", en:"Session D - Asymmetry Isolation"}, {fr:"Close the left/right gap. Stronger side does not progress first.", en:"Close the left/right gap. Stronger side does not progress first."},[ [{fr:"Single-leg Glute Bridge left", en:"Single-leg Glute Bridge left"},{fr:"4x15 left only", en:"4x15 left only"},{fr:"Glute activation for knee tracking.", en:"Glute activation for knee tracking."}], [{fr:"Single-arm Cable Fly left", en:"Single-arm Cable Fly left"},{fr:"3x15 left only", en:"3x15 left only"},{fr:"Pec/shoulder asymmetry.", en:"Pec/shoulder asymmetry."}], [{fr:"Bulgarian Split Squat left lead", en:"Bulgarian Split Squat left lead"},{fr:"3x8", en:"3x8"},{fr:"Phase 2+, bodyweight first.", en:"Phase 2+, bodyweight first."}], [{fr:"Banded Clamshell left", en:"Banded Clamshell left"},{fr:"3x20", en:"3x20"},{fr:"Hip abductor activation.", en:"Hip abductor activation."}], [{fr:"Reverse Nordic Curl", en:"Reverse Nordic Curl"},{fr:"3x8 slow", en:"3x8 slow"},{fr:"Phase 2+ only.", en:"Phase 2+ only."}], [{fr:"Suitcase Carry left hand", en:"Suitcase Carry left hand"},{fr:"3x30m", en:"3x30m"},{fr:"Left oblique/lat stabilisation.", en:"Left oblique/lat stabilisation."}] ]] },
+  bodyweight:{ A:[{fr:"Bodyweight A - Push + Quad safe", en:"Bodyweight A - Push + Quad safe"}, {fr:"No equipment. No deep squat, no impact.", en:"No equipment. No deep squat, no impact."},[ [{fr:"Push-up Progression", en:"Push-up Progression"},{fr:"4 sets near failure", en:"4 sets near failure"},{fr:"Track form breakdown.", en:"Track form breakdown."}], [{fr:"Pike Push-up", en:"Pike Push-up"},{fr:"3x12", en:"3x12"},{fr:"Shoulder press pattern.", en:"Shoulder press pattern."}], [{fr:"Wall Sit", en:"Wall Sit"},{fr:"3x45-60s", en:"3x45-60s"},{fr:"Max 90 degrees.", en:"Max 90 degrees."}], [{fr:"Low Step-up", en:"Low Step-up"},{fr:"3x12 each", en:"3x12 each"},{fr:"Left leads up and down.", en:"Left leads up and down."}], [{fr:"Chair Tricep Dip", en:"Chair Tricep Dip"},{fr:"3x12", en:"3x12"},{fr:"Note shoulder stability.", en:"Note shoulder stability."}] ]], B:[{fr:"Bodyweight B - Pull + Posterior Chain", en:"Bodyweight B - Pull + Posterior Chain"}, {fr:"Towel rows, glutes and back extension.", en:"Towel rows, glutes and back extension."},[ [{fr:"Towel / Door Row", en:"Towel / Door Row"},{fr:"4x10", en:"4x10"},{fr:"Single-arm option.", en:"Single-arm option."}], [{fr:"Superman Hold", en:"Superman Hold"},{fr:"3x15", en:"3x15"},{fr:"Back extension.", en:"Back extension."}], [{fr:"Glute Bridge", en:"Glute Bridge"},{fr:"3x20", en:"3x20"},{fr:"Progress to single-leg.", en:"Progress to single-leg."}], [{fr:"Reverse Snow Angel", en:"Reverse Snow Angel"},{fr:"3x15", en:"3x15"},{fr:"Rear delt/rhomboids.", en:"Rear delt/rhomboids."}], [{fr:"Isometric Bicep Hold", en:"Isometric Bicep Hold"},{fr:"3x20s each", en:"3x20s each"},{fr:"Left first.", en:"Left first."}] ]], C:[{fr:"Bodyweight C - Boxing + Core", en:"Bodyweight C - Boxing + Core"}, {fr:"No bag. Full power shadow work.", en:"No bag. Full power shadow work."},[ [{fr:"Shadow Boxing", en:"Shadow Boxing"},{fr:"6x2 min", en:"6x2 min"},{fr:"Flat-footed in Phase 1.", en:"Flat-footed in Phase 1."}], [{fr:"Plank", en:"Plank"},{fr:"3x45-60s", en:"3x45-60s"},{fr:"Core baseline.", en:"Core baseline."}], [{fr:"Side Plank", en:"Side Plank"},{fr:"3x30s each", en:"3x30s each"},{fr:"Left first.", en:"Left first."}], [{fr:"Slow Mountain Climbers", en:"Slow Mountain Climbers"},{fr:"3x30s", en:"3x30s"},{fr:"Slow only, no impact.", en:"Slow only, no impact."}], [{fr:"Dead Bug", en:"Dead Bug"},{fr:"3x10 slow", en:"3x10 slow"},{fr:"Knee safe.", en:"Knee safe."}] ]], D:[{fr:"Bodyweight D - Asymmetry", en:"Bodyweight D - Asymmetry"}, {fr:"Left-side catch-up.", en:"Left-side catch-up."},[ [{fr:"Single-leg Glute Bridge left", en:"Single-leg Glute Bridge left"},{fr:"4x15", en:"4x15"},{fr:"Foundation.", en:"Foundation."}], [{fr:"Single-arm Push-up progression left", en:"Single-arm Push-up progression left"},{fr:"3x8", en:"3x8"},{fr:"Start knees down.", en:"Start knees down."}], [{fr:"Clamshell left", en:"Clamshell left"},{fr:"3x20", en:"3x20"},{fr:"Hip/knee support.", en:"Hip/knee support."}], [{fr:"Suitcase Carry simulation left", en:"Suitcase Carry simulation left"},{fr:"3x30s", en:"3x30s"},{fr:"Bag or water bottles.", en:"Bag or water bottles."}] ]] }
+});
+const WORKOUTS = getWorkouts();
+
+const AFTER_GOAL = [
+  {mode:"reverse", title:{fr:"Reverse dieting - 6 à 10 semaines", en:"Reverse dieting - 6 to 10 weeks"}, body:{fr:"Ajouter 75-125 kcal/semaine surtout via glucides. Garder protéines 150-160g. Si le poids remonte de plus de 0.4 kg/semaine pendant 2 semaines, stabiliser avant d'ajouter. Training : garder force, réduire cardio si fatigue.", en:"Add 75-125 kcal/week mostly via carbs. Keep protein 150-160g. If weight goes up more than 0.4 kg/week for 2 weeks, stabilize before adding. Training: keep strength, reduce cardio if fatigued."}},
+  {mode:"maintenance", title:{fr:"Maintenance - stabiliser 82 kg", en:"Maintenance - stabilize 82 kg"}, body:{fr:"Calories autour de 2100-2300 selon tendance. Objectif poids : 82 kg +/- 1 kg. Mesurer moyenne 7 jours, tour de taille, énergie, sommeil. Deload toutes les 6-8 semaines.", en:"Calories around 2100-2300 depending on trend. Weight goal: 82 kg +/- 1 kg. Measure 7-day average, waist, energy, sleep. Deload every 6-8 weeks."}},
+  {mode:"leanBulk", title:{fr:"Lean bulk - prise propre", en:"Lean bulk - clean gain"}, body:{fr:"Surplus léger 150-250 kcal/jour. Viser +0.15 à +0.3 kg/semaine. Protéines 155-170g, glucides hauts autour training. Si taille augmente vite, revenir maintenance 7 jours.", en:"Slight surplus 150-250 kcal/day. Aim for +0.15 to +0.3 kg/week. Protein 155-170g, high carbs around training. If waist increases fast, return to maintenance for 7 days."}}
+];
+
+const app = {profile:{lang:"fr", startWeight:BASELINE, goalWeight:GOAL, startDate:todayKey(), mode:"fatLoss"}, days:{}, lifts:[]};
+
+const $ = id => document.getElementById(id);
+const els = {
+  entryDate:$("entryDate"), modeSelect:$("modeSelect"), weightInput:$("weightInput"), waterInput:$("waterInput"), sleepInput:$("sleepInput"), energyInput:$("energyInput"), stepsInput:$("stepsInput"), trainingDone:$("trainingDone"),
+  quickFoods:$("quickFoods"), foodList:$("foodList"), foodName:$("foodName"), foodCalories:$("foodCalories"), foodProtein:$("foodProtein"), foodCarbs:$("foodCarbs"), foodFat:$("foodFat"), foodFiber:$("foodFiber"), importFile:$("importFile"),
+  weightKPI:$("weightKPI"), goalKPI:$("goalKPI"), calKPI:$("calKPI"), proteinKPI:$("proteinKPI"), waterKPI:$("waterKPI"), adherenceKPI:$("adherenceKPI"), calTarget:$("calTarget"), proteinTarget:$("proteinTarget"),
+  lostStat:$("lostStat"), remainStat:$("remainStat"), weekStat:$("weekStat"), goalProgress:$("goalProgress"), todayProtocol:$("todayProtocol"), coachBox:$("coachBox"), historyList:$("historyList"), chart:$("weightChart"),
+  weekTrack:$("weekTrack"), phaseList:$("phaseList"), mealWeek:$("mealWeek"), dietType:$("dietType"), targetDetails:$("targetDetails"), mealDisplay:$("mealDisplay"), trackSelect:$("trackSelect"), sessionSelect:$("sessionSelect"), workoutDisplay:$("workoutDisplay"),
+  liftName:$("liftName"), liftLeft:$("liftLeft"), liftRight:$("liftRight"), liftNote:$("liftNote"), liftHistory:$("liftHistory"), symScore:$("symScore"), liftCount:$("liftCount"), afterGoalCards:$("afterGoalCards"),
+  langFr:$("langFr"), langEn:$("langEn")
+};
+
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function selectedDate(){return els.entryDate.value || todayKey()}
+function emptyDay(){return {weight:null, water:0, sleep:null, energy:null, steps:null, trainingDone:"", foods:[]}}
+function day(date=selectedDate()){if(!app.days[date]) app.days[date]=emptyDay(); return app.days[date]}
+function modeTargets(){return MODES[app.profile.mode] || MODES.fatLoss}
+function num(value,min,max){const n=Number(value); if(!Number.isFinite(n)) return null; return Math.min(max,Math.max(min,n))}
+function makeId(){return window.crypto?.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`}
+function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function toast(message, type = '') {
+  const container = $('toast-container'); const tEl = document.createElement('div');
+  tEl.className = `toast ${type}`; tEl.textContent = message; container.appendChild(tEl);
+  setTimeout(() => tEl.remove(), 3000);
 }
 
-function calcUpdate(){
-  const wk=parseInt(document.getElementById('wk-sl').value);
-  const act=parseInt(document.getElementById('act-sl').value);
-  const actLabels=['Sedentary','3× training','4×+ training'];
-  const tdeeBase=[2212,2380,2534];
-  document.getElementById('wk-out').textContent='Week '+wk;
-  document.getElementById('act-out').textContent=actLabels[act];
-  const tdee=tdeeBase[act];
-  let kcal,p,c,f,phase,advice;
-  if(wk<=4){kcal=Math.round(tdee*.80);p=175;c=Math.max(90,Math.round((kcal-p*4-49*9)/4));f=49;phase='Phase 1 · Weeks 1–4';advice='Habit formation. Hit protein first. Every session completed is compounding returns.';}
-  else if(wk<=8){kcal=Math.round(tdee*.78);p=178;c=Math.max(80,Math.round((kcal-p*4-46*9)/4));f=46;phase='Phase 2 · Weeks 5–8';advice='Carb cycle: +70g on training days. Protein constant. Refeed if strength drops more than 10%.';}
-  else{kcal=Math.round(tdee*.75);p=182;c=Math.max(70,Math.round((kcal-p*4-44*9)/4));f=44;phase='Phase 3 · Weeks 9–12';advice='One refeed day per week at 2,000 kcal. Sleep 8h — cortisol kills fat loss at this stage.';}
-  const def=(tdee-kcal)*7;
-  document.getElementById('c-kcal').textContent=kcal.toLocaleString();
-  document.getElementById('c-phase').textContent=phase;
-  document.getElementById('c-p').textContent=p+'g';
-  document.getElementById('c-c').textContent=c+'g';
-  document.getElementById('c-f').textContent=f+'g';
-  document.getElementById('c-tdee').textContent=tdee.toLocaleString();
-  document.getElementById('c-def').textContent=def.toLocaleString();
-  document.getElementById('calc-phase-lbl').textContent=phase;
-  document.getElementById('calc-advice').textContent=advice;
-}
-
-async function loadWeather(){
+function save(){localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); render()}
+function load(){
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(!saved) return;
   try{
-    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-18.91&longitude=47.54&current=temperature_2m,weathercode,relative_humidity_2m&timezone=Indian%2FAntananarivo');
-    const d=await r.json();
-    const t=Math.round(d.current.temperature_2m);
-    const h=d.current.relative_humidity_2m;
-    const code=d.current.weathercode;
-    const icons={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',61:'🌧️',71:'🌨️',80:'🌦️',95:'⛈️'};
-    const descs={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',51:'Light drizzle',61:'Rain',80:'Showers',95:'Thunderstorm'};
-    document.getElementById('wx-icon').textContent=icons[code]||'🌡️';
-    document.getElementById('wx-temp').textContent=t+'°C · '+h+'% humidity';
-    document.getElementById('wx-desc').textContent=(descs[code]||'Variable')+' · Antananarivo';
-    let advice='';
-    if(t>28) advice='Hot day: +500ml water minimum. Reduce HIIT intensity 10–15%. Train early morning or after 5pm.';
-    else if(t>24) advice='Warm day: 3L water target. Good conditions for boxing cardio.';
-    else if(t<18) advice='Cool day: extend warm-up 5 min. Left knee needs extra prep time.';
-    else advice='Good training conditions. Hit your session today.';
-    document.getElementById('wx-advice').textContent=advice;
-    document.getElementById('hdr-weather').textContent=t+'°C';
-    document.getElementById('hdr-weather-sub').textContent=descs[code]||'Variable';
-  }catch(e){
-    document.getElementById('hdr-weather').textContent='N/A';
-    document.getElementById('hdr-weather-sub').textContent='Weather unavailable';
-    document.getElementById('wx-temp').textContent='Could not reach Open-Meteo';
+    const parsed=JSON.parse(saved);
+    if(parsed && typeof parsed==="object"){
+      Object.assign(app, parsed);
+      app.profile={lang:"fr", startWeight:BASELINE, goalWeight:GOAL, startDate:todayKey(), mode:"fatLoss", ...(app.profile || {})};
+      app.days=app.days && typeof app.days==="object" ? app.days : {};
+      app.lifts=Array.isArray(app.lifts) ? app.lifts : [];
+    }
+  }catch(error){
+    localStorage.removeItem(STORAGE_KEY);
+    toast(t("toastInvalidBackup"), "error");
   }
 }
 
-loadWeather();
-renderLog();
-</script>
+function totals(d){ return d.foods.reduce((s,f)=>({calories:s.calories+f.calories, protein:s.protein+f.protein, carbs:s.carbs+(f.carbs||0), fat:s.fat+(f.fat||0), fiber:s.fiber+(f.fiber||0)}), {calories:0, protein:0, carbs:0, fat:0, fiber:0}); }
+function weightEntries(){return Object.entries(app.days).filter(([,v])=>Number.isFinite(v.weight)).sort(([a],[b])=>a.localeCompare(b)).map(([date,v])=>({date,weight:v.weight}))}
+function latestWeight(){const e=weightEntries(); return e.length ? e[e.length-1].weight : app.profile.startWeight}
+function weekNumber(){const diff=new Date(selectedDate())-new Date(app.profile.startDate); return Math.min(24,Math.max(1,Math.floor(diff/604800000)+1 || 1))}
 
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(reg => console.log('SW registered:', reg.scope))
-      .catch(err => console.log('SW failed:', err));
+function addFood(food){
+  const item={name:String(food.name||"").trim().slice(0,40), calories:num(food.calories,1,3000), protein:num(food.protein,0,250), carbs:num(food.carbs||0,0,500), fat:num(food.fat||0,0,250), fiber:num(food.fiber||0,0,100)};
+  if(!item.name || item.calories===null || item.protein===null){ toast(t("toastFoodReq"), "error"); return; }
+  day().foods.push({id:makeId(), ...item}); save();
+}
+function removeFood(id){const d=day(); d.foods=d.foods.filter(f=>f.id!==id); save()}
+function saveDay(){
+  const d=day();
+  const w=num(els.weightInput.value,35,250); if(w!==null) d.weight=Math.round(w*10)/10;
+  d.sleep=num(els.sleepInput.value,0,14); d.energy=num(els.energyInput.value,1,5); d.steps=num(els.stepsInput.value,0,60000);
+  d.trainingDone=els.trainingDone.value; save(); toast(t("toastDaySaved"), "success");
+}
+function addWater(){const amount=num(els.waterInput.value,50,3000); if(amount===null){toast(t("toastInvalidWater"), "error"); return;} day().water=num(day().water+amount,0,12000); save()}
+function resetDay(){if(confirm("Effacer les données de cette date ?")){app.days[selectedDate()]=emptyDay(); save()}}
+
+function adherence(d){
+  const tM=modeTargets(), sum=totals(d); let score=0;
+  const calorieRatio=sum.calories/tM.calories;
+  if(calorieRatio>=.9 && calorieRatio<=1.08) score+=30; else if(calorieRatio>=.75 && calorieRatio<=1.18) score+=18; else if(sum.calories>0) score+=8;
+  score+=Math.round(Math.min(1,sum.protein/tM.protein)*25);
+  score+=Math.round(Math.min(1,d.water/tM.water)*15);
+  if(d.sleep>=7) score+=10; else if(d.sleep>=6) score+=5;
+  if(d.trainingDone==="yes") score+=10;
+  if(sum.fiber>=tM.fiber) score+=10; else score+=Math.round(Math.min(1,sum.fiber/tM.fiber)*10);
+  return Math.min(100,score);
+}
+
+function protocolForDay(){ return t('protocols')[new Date(selectedDate()+"T12:00:00").getDay()]; }
+
+function coachNotes(d){
+  const tM=modeTargets(), sum=totals(d), notes=[]; const w=latestWeight();
+  if(app.profile.mode==="fatLoss" && w<=GOAL) notes.push(t("coachGoal"));
+  if(sum.calories===0) notes.push(t("coachNoFood"));
+  if(tM.calories<MIN_CALORIES) notes.push(t("coachMinCal"));
+  if(sum.protein<tM.protein) notes.push(t("coachProtein", Math.round(tM.protein-sum.protein)));
+  if(sum.fiber<tM.fiber) notes.push(t("coachFiber", tM.fiber));
+  if(d.water<tM.water) notes.push(t("coachWater", tM.water-d.water));
+  if(d.sleep!==null && d.sleep<7) notes.push(t("coachSleep"));
+  if(app.profile.mode==="reverse") notes.push(t("coachReverse"));
+  if(app.profile.mode==="leanBulk") notes.push(t("coachLeanBulk"));
+  const e=weightEntries().slice(-7);
+  if(e.length>=7){
+    const diff=e[0].weight-e[e.length-1].weight;
+    if(app.profile.mode==="fatLoss" && diff<0.3 && adherence(d)>=75) notes.push(t("coachStall"));
+    if(diff>1.2) notes.push(t("coachFastLoss"));
+  }
+  if(!notes.length) notes.push(t("coachAligned"));
+  return notes;
+}
+
+function drawChart(){
+  const canvas=els.chart, ctx=canvas.getContext("2d"), w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h);
+  const entries=weightEntries();
+  if(entries.length<2){ctx.fillStyle="#6f6961"; ctx.font="18px system-ui"; ctx.textAlign="center"; ctx.fillText(t("chartNoData"),w/2,h/2); return}
+  
+  const pad=48, weights=entries.map(e=>e.weight), allValues=[...weights, GOAL];
+  const min=Math.floor(Math.min(...allValues)-1), max=Math.ceil(Math.max(...allValues)+1), span=Math.max(1,max-min);
+  
+  ctx.strokeStyle="#e1dbd0"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad+((h-pad*2)/4)*i; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke()}
+  
+  const pts=entries.map((e,i)=>({x:pad+((w-pad*2)/(entries.length-1))*i,y:h-pad-((e.weight-min)/span)*(h-pad*2),e}));
+  
+  const goalY = h - pad - ((GOAL - min) / span) * (h - pad * 2);
+  ctx.strokeStyle = "#a74343"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(pad, goalY); ctx.lineTo(w - pad, goalY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#a74343"; ctx.font="12px system-ui"; ctx.textAlign="left"; ctx.fillText(t("chartGoal"), 10, goalY - 4);
+
+  ctx.strokeStyle="#326f52"; ctx.lineWidth=4; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+  ctx.fillStyle="#326f52"; pts.forEach(p=>{ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill()});
+  ctx.fillStyle="#6f6961"; ctx.font="13px system-ui"; ctx.textAlign="left"; ctx.fillText(`${max}kg`,10,pad+4); ctx.fillText(`${min}kg`,10,h-pad+4);
+}
+
+function applyTranslations() {
+  document.documentElement.lang = app.profile.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[app.profile.lang][key]) {
+      // Allow HTML in notices
+      if (key.includes('Notice') || key.includes('notice')) {
+        el.innerHTML = I18N[app.profile.lang][key];
+      } else {
+        el.textContent = I18N[app.profile.lang][key];
+      }
+    }
   });
+  els.langFr.classList.toggle('active', app.profile.lang === 'fr');
+  els.langEn.classList.toggle('active', app.profile.lang === 'en');
+}
+
+function renderDashboard(){
+  const d=day(), sum=totals(d), tM=modeTargets(), current=latestWeight();
+  els.weightInput.value=d.weight || ""; els.sleepInput.value=d.sleep ?? ""; els.energyInput.value=d.energy ?? ""; els.stepsInput.value=d.steps ?? ""; els.trainingDone.value=d.trainingDone || "";
+  els.weightKPI.textContent=`${current}kg`; els.goalKPI.textContent=`${app.profile.goalWeight}kg`; els.calKPI.textContent=Math.round(sum.calories); els.proteinKPI.textContent=`${Math.round(sum.protein)}g`; els.waterKPI.textContent=`${Math.round(d.water)}ml`;
+  els.calTarget.textContent=`/ ${tM.calories} kcal (${tM[app.profile.lang]})`; els.proteinTarget.textContent=`/ ${tM.protein}g ${app.profile.lang==='fr'?'protéines':'protein'}`; els.adherenceKPI.textContent=`${adherence(d)}%`;
+  const lost=Math.max(0,app.profile.startWeight-current), remain=Math.max(0,current-app.profile.goalWeight), pct=Math.min(100,Math.round(lost/(app.profile.startWeight-app.profile.goalWeight)*100));
+  els.lostStat.textContent=`${lost.toFixed(1)}kg`; els.remainStat.textContent=`${remain.toFixed(1)}kg`; els.weekStat.textContent=`${weekNumber()} / 24`; els.goalProgress.style.width=`${pct}%`;
+  els.todayProtocol.textContent=protocolForDay();
+  renderFoods(d); renderHistory(); renderCoach(d); drawChart();
+}
+
+function renderFoods(d){
+  els.quickFoods.innerHTML="";
+  QUICK_FOODS.forEach(f=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=`${f.name[app.profile.lang]} - ${f.calories} kcal`; 
+    b.addEventListener("click",()=>addFood({name:f.name[app.profile.lang], calories:f.calories, protein:f.protein, carbs:f.carbs, fat:f.fat, fiber:f.fiber})); 
+    els.quickFoods.appendChild(b);
+  });
+  els.foodList.innerHTML = d.foods.length ? "" : `<p class="subtle">${app.profile.lang==='fr'?'Aucun aliment enregistré pour cette date.':'No food logged for this date.'}</p>`;
+  d.foods.forEach(f=>{
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML = `<div><strong>${escapeHtml(f.name)}</strong><br><small>${f.calories} kcal | ${f.protein}g P | ${f.carbs||0}g G | ${f.fat||0}g L | ${f.fiber||0}g ${app.profile.lang==='fr'?'fibres':'fiber'}</small></div>`;
+    const b=document.createElement("button"); b.className="danger"; b.textContent=app.profile.lang==='fr'?'Supprimer':'Delete'; b.addEventListener("click",()=>removeFood(f.id));
+    row.append(b); els.foodList.appendChild(row);
+  });
+}
+
+function renderHistory(){
+  const dates=Object.keys(app.days).sort().slice(-7).reverse();
+  els.historyList.innerHTML = dates.length ? "" : `<p class="subtle">${app.profile.lang==='fr'?'Pas encore d historique.':'No history yet.'}</p>`;
+  dates.forEach(date=>{
+    const d=app.days[date], s=totals(d), row=document.createElement("div"); row.className="row";
+    row.innerHTML = `<div><strong>${escapeHtml(date)}</strong><br><small>${d.weight||"--"}kg | ${s.calories} kcal | ${d.water}ml | ${d.sleep??"--"}h</small></div>`;
+    els.historyList.appendChild(row);
+  });
+}
+
+function renderCoach(d){els.coachBox.innerHTML=""; coachNotes(d).forEach(n=>{const p=document.createElement("p"); p.textContent=n; els.coachBox.appendChild(p);});}
+
+function renderPlan(){
+  const wk=weekNumber(); els.weekTrack.innerHTML="";
+  for(let i=1;i<=24;i++){const dot=document.createElement("div"); dot.className=`week-dot ${i<wk?"done":i===wk?"current":""}`; dot.title=`${app.profile.lang==='fr'?'Semaine':'Week'} ${i}`; els.weekTrack.appendChild(dot)}
+  els.phaseList.innerHTML="";
+  PHASES.forEach(p=>{
+    const card=document.createElement("section"); card.className="card phase"; card.style.borderLeftColor=`var(--${p.color})`;
+    card.innerHTML = `<h3>${escapeHtml(p.title[app.profile.lang])}</h3><span class="pill ${p.color}">${app.profile.lang==='fr'?'Semaines':'Weeks'} ${escapeHtml(p.weeks)}</span><strong>${escapeHtml(p.target)}</strong><p class="subtle">${escapeHtml(p.body[app.profile.lang])}</p>`;
+    els.phaseList.appendChild(card);
+  });
+}
+
+function renderNutrition(){
+  const tM=modeTargets();
+  els.targetDetails.innerHTML=["calories","protein","carbs","fat","fiber","water"].map(k=>`<div class="row"><span>${k}</span><strong>${tM[k]}${k==="calories"?" kcal":k==="water"?"ml":"g"}</strong></div>`).join("");
+  const meals=(MEALS[els.mealWeek.value] || MEALS[1])[els.dietType.value] || [];
+  els.mealDisplay.innerHTML = meals.map(m => `<section class="meal-card"><span class="pill blue">${escapeHtml(m[0])}</span><h3>${escapeHtml(m[1][app.profile.lang])}</h3><p class="meal-meta">${escapeHtml(m[2][app.profile.lang])}</p><div>${m[3].map(x=>`<span class="pill">${escapeHtml(typeof x === 'object' ? x[app.profile.lang] : x)}</span>`).join("")}</div>${m[4]?`<p class="meal-meta">${app.profile.lang==='fr'?'Swap':'Swap'}: ${escapeHtml(m[4][app.profile.lang])}</p>`:""}</section>`).join("");
+}
+
+function renderWorkout(){
+  const data=WORKOUTS[els.trackSelect.value][els.sessionSelect.value];
+  els.workoutDisplay.innerHTML = `<section class="card"><h2>${escapeHtml(data[0][app.profile.lang])}</h2><div class="notice">${escapeHtml(data[1][app.profile.lang])}</div>${data[2].map(ex=>`<div class="workout-card"><h3>${escapeHtml(ex[0][app.profile.lang])}</h3><p class="exercise-detail">${escapeHtml(ex[1][app.profile.lang])}</p><p class="exercise-detail">${escapeHtml(ex[2][app.profile.lang])}</p></div>`).join("")}</section>`;
+  renderLifts();
+}
+
+function extractTrainingMetric(text){
+  const matches = String(text).match(/\d+(\.\d+)?/g);
+  if(!matches || !matches.length) return null;
+  return Number(matches[matches.length - 1]);
+}
+
+function saveLift(){
+  const name=els.liftName.value.trim(), left=els.liftLeft.value.trim(), right=els.liftRight.value.trim();
+  if(!name || !left || !right){toast(t("toastLiftReq"), "error"); return}
+  app.lifts.push({id:makeId(), date:selectedDate(), name, left, right, note:els.liftNote.value.trim()});
+  ["liftName","liftLeft","liftRight","liftNote"].forEach(id=>$(id).value=""); save();
+}
+
+function renderLifts(){
+  els.liftCount.textContent=app.lifts.length;
+  const ratios=app.lifts.map(l=>{const a=extractTrainingMetric(l.left), b=extractTrainingMetric(l.right); return a!==null && b>0 ? a/b : null}).filter(Boolean);
+  const avg=ratios.length ? Math.round(ratios.reduce((a,b)=>a+b,0)/ratios.length*100) : null;
+  els.symScore.textContent=avg ? `${avg}%` : "--";
+  els.liftHistory.innerHTML = app.lifts.length ? "" : `<p class="subtle">${app.profile.lang==='fr'?'Aucun audit enregistré.':'No audits logged.'}</p>`;
+  [...app.lifts].reverse().slice(0,20).forEach(l=>{
+    const row=document.createElement("div"); row.className="row";
+    const a=extractTrainingMetric(l.left), b=extractTrainingMetric(l.right);
+    const ratio = (a!==null && b>0) ? ` | L/R ${Math.round(a/b*100)}%` : "";
+    row.innerHTML = `<div><strong>${escapeHtml(l.name)}</strong><br><small>${escapeHtml(l.date)} | G: ${escapeHtml(l.left)} | D: ${escapeHtml(l.right)}${ratio}${l.note?` | ${escapeHtml(l.note)}`:""}</small></div>`;
+    els.liftHistory.appendChild(row);
+  });
+}
+
+function renderAfterGoal(){
+  els.afterGoalCards.innerHTML = AFTER_GOAL.map(x => `<section class="card"><h2>${escapeHtml(x.title[app.profile.lang])}</h2><p class="subtle">${escapeHtml(x.body[app.profile.lang])}</p><button class="ghost" data-mode-button="${escapeHtml(x.mode)}" style="margin-top:10px">${app.profile.lang==='fr'?'Activer cette phase':'Activate this phase'}</button></section>`).join("");
+  document.querySelectorAll("[data-mode-button]").forEach(b => b.addEventListener("click", () => {app.profile.mode=b.dataset.modeButton; els.modeSelect.value=app.profile.mode; save(); toast(t("toastPhaseOn"), "success");}));
+}
+
+function addCustomFood(){
+  addFood({name:els.foodName.value, calories:els.foodCalories.value, protein:els.foodProtein.value, carbs:els.foodCarbs.value||0, fat:els.foodFat.value||0, fiber:els.foodFiber.value||0});
+  ["foodName","foodCalories","foodProtein","foodCarbs","foodFat","foodFiber"].forEach(id=>$(id).value="");
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(app,null,2)],{type:"application/json"}), url=URL.createObjectURL(blob), a=document.createElement("a"); 
+  a.href=url; a.download=`body-auditor-v9-${todayKey()}.json`; a.click(); URL.revokeObjectURL(url); toast(t("toastExport"), "success");
+}
+
+function importData(file){
+  if(!file) return; const r=new FileReader(); 
+  r.onload=()=>{try{const parsed=JSON.parse(r.result); if(!parsed || !parsed.days) throw new Error("bad"); app.profile=parsed.profile||app.profile; app.days=parsed.days||{}; app.lifts=Array.isArray(parsed.lifts)?parsed.lifts:[]; save(); toast(t("toastImportOk"), "success");}catch(e){toast(t("toastImportFail"), "error")}}; 
+  r.readAsText(file);
+}
+
+function render(){applyTranslations(); els.modeSelect.value=app.profile.mode; renderDashboard(); renderPlan(); renderNutrition(); renderWorkout(); renderAfterGoal();}
+
+document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".nav button").forEach(x => {x.classList.remove("active"); x.setAttribute("aria-selected", "false");});
+  document.querySelectorAll(".tab").forEach(x => {x.classList.remove("active"); x.hidden = true;});
+  b.classList.add("active"); b.setAttribute("aria-selected", "true");
+  const panel = $(b.getAttribute("aria-controls")); panel.classList.add("active"); panel.hidden = false;
+}));
+
+els.modeSelect.addEventListener("change",()=>{app.profile.mode=els.modeSelect.value; save()});
+els.entryDate.addEventListener("change",render);
+ $("saveDayBtn").addEventListener("click",saveDay);
+ $("addWaterBtn").addEventListener("click",addWater);
+ $("resetDayBtn").addEventListener("click",resetDay);
+ $("addCustomFoodBtn").addEventListener("click",addCustomFood);
+ $("exportBtn").addEventListener("click",exportData);
+ $("importBtn").addEventListener("click",()=>els.importFile.click());
+els.importFile.addEventListener("change",e=>importData(e.target.files[0]));
+els.mealWeek.addEventListener("change",renderNutrition);
+els.dietType.addEventListener("change",renderNutrition);
+els.trackSelect.addEventListener("change",renderWorkout);
+els.sessionSelect.addEventListener("change",renderWorkout);
+ $("saveLiftBtn").addEventListener("click",saveLift);
+ $("clearLiftsBtn").addEventListener("click",()=>{if(confirm("Effacer tous les audits symétrie ?")){app.lifts=[]; save()}});
+ $("fillLiftBtn").addEventListener("click",()=>{els.liftName.value="Single-arm row"; els.liftLeft.value="10 @ 16kg"; els.liftRight.value="10 @ 18kg"; els.liftNote.value="Gauche plus instable"});
+
+// Language Toggle Listeners
+els.langFr.addEventListener("click", () => { app.profile.lang = "fr"; save(); toast(t("toastLangChanged"), "success"); });
+els.langEn.addEventListener("click", () => { app.profile.lang = "en"; save(); toast(t("toastLangChanged"), "success"); });
+
+els.entryDate.value=todayKey(); load(); render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
 </body>

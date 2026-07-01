@@ -1,28 +1,16 @@
 {
-  "name": "Body Auditor — DOM",
-  "short_name": "Body Auditor",
-  "description": "12-week transformation tracker — TDEE, food log, AI coach, training plan",
+  "name": "Body Auditor V9",
+  "short_name": "BodyAuditor",
+  "description": "96kg -> 82kg tracker: nutrition, training, asymmetry, symmetry audit.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1a1a19",
-  "theme_color": "#185fa5",
-  "lang": "en",
-  "scope": "./",
+  "background_color": "#f5f3ee",
+  "theme_color": "#326f52",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [],
-  "categories": ["health", "fitness"]
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
